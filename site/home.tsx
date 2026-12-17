@@ -5,14 +5,13 @@ import LINT from "../lint/eslint.lumen.mjs?raw";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
 import { Anatomy, Parts } from "./anatomy";
-import { CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS, VERSION } from "./kit";
+import { ABOUT, CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS, VERSION } from "./kit";
 import { Showcase } from "./showcase";
-import { CodeBlock, Dial, DocFooter, go } from "./ui";
+import { CodeBlock, Dial, DocFooter, go, ResultCard } from "./ui";
 
 // 보이는 글은 실제 파일에서 꺼낸다 — 스킬 고르기 표의 한 줄, lint 규칙의 실제 메시지
 const SKILL_LINES = SKILL.split("\n").filter((line) => line.startsWith("| 하고 싶은 것") || line.includes("켜면 바로 반영"));
@@ -32,14 +31,14 @@ function Hero() {
           치수로 화면을 짭니다.
         </p>
         <div className="hero-actions">
-          <Button size="lg" onClick={() => go("ai")}>
-            AI로 시작하기
+          <Button size="lg" onClick={() => go("story")}>
+            만든 과정 보기
           </Button>
           <Button size="lg" variant="outline" onClick={() => go("components")}>
             컴포넌트 보기
           </Button>
-          <a className="quiet-link" href="#/story">
-            만든 과정 보기
+          <a className="quiet-link" href="#/start">
+            AI로 시작
           </a>
         </div>
       </div>
@@ -56,6 +55,23 @@ function Hero() {
           <span>Lumen UI {VERSION}</span>
         </figcaption>
       </figure>
+    </section>
+  );
+}
+
+// 누가 · 무엇을 — 만든 과정의 첫 두 줄을 첫 화면에도 둔다
+function Who() {
+  return (
+    <section className="who">
+      <dl>
+        <dt>회사에서 한 일</dt>
+        <dd>{ABOUT.work}</dd>
+        <dt>이 사이트</dt>
+        <dd>{ABOUT.site}</dd>
+      </dl>
+      <Button variant="outline" onClick={() => go("story")}>
+        만든 과정
+      </Button>
     </section>
   );
 }
@@ -77,33 +93,6 @@ function ShowcaseStage() {
         </Label>
       </div>
     </section>
-  );
-}
-
-function ResultCard() {
-  return (
-    <div className="result-canvas">
-      <Card>
-        <CardHeader>
-          <CardTitle>팀 알림</CardTitle>
-          <CardDescription>바꾸면 바로 반영됩니다.</CardDescription>
-        </CardHeader>
-        <CardContent className="result-switches">
-          <Label>
-            새 작업이 배정되면
-            <Switch defaultChecked />
-          </Label>
-          <Label>
-            마감 하루 전
-            <Switch defaultChecked />
-          </Label>
-          <Label>
-            주간 요약 메일
-            <Switch />
-          </Label>
-        </CardContent>
-      </Card>
-    </div>
   );
 }
 
@@ -252,16 +241,16 @@ function StartPaths() {
         <h2>AI로 시작</h2>
         <p>Claude Code가 키트와 화면 규칙을 알게 합니다. lint 규칙이 함께 들어옵니다.</p>
         <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/ai-guide" />
-        <a className="quiet-link" href="#/ai">
-          AI로 시작 안내
+        <a className="quiet-link" href="#/start">
+          AI와 함께 시작
         </a>
       </div>
       <div>
         <h2>직접 시작</h2>
         <p>레지스트리를 한 번 등록하고, 필요한 컴포넌트만 받습니다.</p>
         <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/button @lumen/card" />
-        <a className="quiet-link" href="#/install">
-          직접 시작 안내
+        <a className="quiet-link" href="#/start/manual">
+          직접 시작
         </a>
       </div>
     </section>
@@ -272,6 +261,7 @@ export function Home() {
   return (
     <div className="home">
       <Hero />
+      <Who />
       <ShowcaseStage />
       <AiFlow />
       <Team />

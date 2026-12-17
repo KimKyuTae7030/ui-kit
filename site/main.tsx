@@ -7,19 +7,17 @@ import { createRoot } from "react-dom/client";
 
 import { Kbd } from "@/components/ui/kbd";
 
-import { COMPONENTS, type Design, DESIGNS, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
+import { COMPONENTS, type Design, DESIGNS, pageOf, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
 import { Home } from "./home";
 import {
-  AiStart,
   Changelog,
   ComponentPage,
   ComponentsIndex,
   DesignPage,
-  Install,
-  Intro,
   NotFound,
   Request,
   Rules,
+  Start,
   Story,
   Tokens,
   Update,
@@ -29,12 +27,14 @@ import { applyLook, CopyButton, DocFooter, go, Icon, type Look, lookOf, Prefs, T
 // ?design=warm&theme=dark 로 열 수 있다 — 화면 비교 테스트 · 링크 공유
 const query = new URLSearchParams(location.search);
 const saved = (key: string) => query.get(key) ?? localStorage.getItem(`lumen-${key}`);
-const readPath = () => location.hash.replace(/^#\/?/, "");
+// 합치기 전 주소로 들어와도 새 페이지로 잇는다
+const MOVED: Record<string, string> = { intro: "story", ai: "start", install: "start/manual" };
+const readPath = () => {
+  const path = location.hash.replace(/^#\/?/, "");
+  return MOVED[path] ?? path;
+};
 
 const PAGES: Record<string, ComponentType> = {
-  intro: Intro,
-  ai: AiStart,
-  install: Install,
   update: Update,
   request: Request,
   design: DesignPage,
@@ -47,6 +47,7 @@ const PAGES: Record<string, ComponentType> = {
 
 function Page({ path }: { path: string }) {
   if (path.startsWith("c/")) return <ComponentPage name={path.slice(2)} />;
+  if (pageOf(path) === "start") return <Start manual={path === "start/manual"} />;
   const Found = PAGES[path] ?? NotFound;
   return <Found />;
 }
@@ -67,7 +68,7 @@ function Sidebar({ path }: { path: string }) {
           return (
             <div key={page.path}>
               {heading && <div className="sidebar-group">{heading}</div>}
-              <a href={`#/${page.path}`} aria-current={page.path === path ? "page" : undefined}>
+              <a href={`#/${page.path}`} aria-current={page.path === pageOf(path) ? "page" : undefined}>
                 {page.title}
               </a>
             </div>
@@ -233,6 +234,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 function App() {
   const [path, setPath] = useState(readPath);
+  const shown = useRef(path);
   const [look, setLook] = useState<Look>(() => {
     const value = saved("design");
     if (value && value in DESIGNS) return lookOf(value as Design);
@@ -249,8 +251,11 @@ function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setPath(readPath());
-      scrollTo(0, 0);
+      const next = readPath();
+      // 같은 페이지 안에서 길만 바꾼 것(시작하기의 AI와 함께 ↔ 직접)이면 맨 위로 올리지 않는다
+      if (pageOf(shown.current) !== pageOf(next)) scrollTo(0, 0);
+      shown.current = next;
+      setPath(next);
     };
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select");
@@ -286,13 +291,17 @@ function App() {
           <span className="version">{VERSION}</span>
         </a>
         <nav className="site-nav">
-          {SECTIONS.map((s) => (
+          {SECTIONS.filter((s) => s.id !== "story").map((s) => (
             <a key={s.id} href={`#/${s.pages[0].path}`} aria-current={s === section ? "page" : undefined}>
               {s.label}
             </a>
           ))}
         </nav>
         <div className="site-actions">
+          {/* 만든 과정은 메뉴 글자가 아니라 어디서든 보이는 버튼으로 */}
+          <a className="lm-btn lm-btn--sm story-button" href="#/story" aria-current={path === "story" ? "page" : undefined}>
+            만든 과정
+          </a>
           <button className="search-button" onClick={() => setSearching(true)}>
             <Icon name="search" />
             검색
@@ -307,7 +316,7 @@ function App() {
       ) : (
         <div className="docs">
           <Sidebar path={path} />
-          <main className="article" key={path}>
+          <main className="article" key={pageOf(path)}>
             <Page path={path} />
             <DocFooter />
           </main>

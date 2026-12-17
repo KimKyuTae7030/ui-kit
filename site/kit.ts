@@ -116,10 +116,8 @@ export const SECTIONS: Section[] = [
     id: "start",
     label: "시작하기",
     pages: [
-      { path: "intro", title: "소개" },
-      { path: "ai", title: "AI로 시작" },
-      { path: "install", title: "직접 시작" },
-      { path: "update", title: "업데이트 · 문제 해결" },
+      { path: "start", title: "시작하기" },
+      { path: "update", title: "업데이트" },
       { path: "request", title: "추가 요청" },
     ],
   },
@@ -144,7 +142,15 @@ export const SECTIONS: Section[] = [
   { id: "story", label: "만든 과정", pages: [{ path: "story", title: "만든 과정" }] },
 ];
 
-export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === path));
+// 시작하기는 길에 따라 start · start/manual 두 주소를 쓴다 — 메뉴에서는 한 페이지
+export const pageOf = (path: string) => (path.startsWith("start/") ? "start" : path);
+export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === pageOf(path)));
+
+// 누가 · 무엇을 — 첫 화면과 만든 과정이 같은 문장을 쓴다
+export const ABOUT = {
+  work: "제품 4개가 함께 쓰는 UI 키트를 2개월 동안 만들었습니다. 개발은 혼자 맡아, 기획 목업을 컴포넌트와 레지스트리로 옮기고 자동 검사와 AI 안내까지 만들었습니다.",
+  site: "그 코드는 회사 것이라 공개할 수 없어서, 같은 구조를 처음부터 다시 만든 것입니다. 회사 코드와 디자인은 들어 있지 않습니다.",
+};
 
 export type SearchItem = { path: string; title: string; kind: string; text: string };
 export const SEARCH: SearchItem[] = [

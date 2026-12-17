@@ -22,6 +22,8 @@ for (const design of ["lumen", "warm", "mono"]) {
 
     test(`쇼케이스 · ${design} · ${theme}`, async ({ page }) => {
       await page.goto(`/?design=${design}&theme=${theme}#/`);
+      // 쇼케이스만 남기고 찍는다 — 위쪽 내용의 높이가 소수점으로 바뀌면 쇼케이스가 반 픽셀 어긋나 글자 가장자리가 달라진다
+      await page.addStyleTag({ content: ".home > :not(.showcase-stage) { display: none; }" });
       await expect(page.locator(".app")).toHaveScreenshot(`showcase-${design}-${theme}.png`);
     });
   }

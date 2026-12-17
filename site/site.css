@@ -149,6 +149,9 @@ code,
   align-items: center;
   gap: 6px;
 }
+.story-button[aria-current="page"] {
+  box-shadow: 0 0 0 3px var(--lm-ring);
+}
 .search-button {
   display: flex;
   align-items: center;
@@ -417,6 +420,32 @@ code,
   height: 10px;
   border-radius: 999px;
   background: var(--lm-primary);
+}
+
+/* 누가 · 무엇을 — 도면 바로 아래 두 줄 (만든 과정과 같은 문장) */
+.who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 72px;
+  padding: 20px 24px;
+  border: 1.5px solid var(--lm-fg);
+  border-radius: 6px;
+  background: var(--lm-surface);
+}
+.who dl {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+.who dt {
+  font-weight: 700;
+}
+.who dd {
+  margin: 0;
+  color: var(--site-ink-2);
 }
 
 /* 쇼케이스 — 부품 이름표가 붙은 실제 화면 */
@@ -1033,14 +1062,130 @@ h1 {
 .md .lm-badge {
   vertical-align: 1px;
 }
-.md-frame {
-  padding: 4px 28px 20px;
-  border-radius: 16px;
+/* 시작하기 — 길을 고르면 단계가 바뀐다. 왼쪽에 할 일, 오른쪽에 붙여 넣을 것과 결과 */
+.guide {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide;
+}
+.guide__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px;
+  padding: 0 0 36px 46px;
+  counter-increment: guide;
+}
+.guide__step::before {
+  content: counter(guide);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--lm-fg);
+  color: var(--lm-bg);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* 단계를 잇는 선 */
+.guide__step::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 6px;
+  left: 13.25px;
+  width: 1.5px;
+  background: var(--lm-border);
+}
+.guide__step:last-child::after {
+  display: none;
+}
+.guide__step--optional::before {
+  background: var(--lm-surface);
+  color: var(--lm-fg);
+  box-shadow: inset 0 0 0 1.5px var(--lm-fg);
+}
+.guide__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+.guide__title h3 {
+  margin: 0 !important;
+}
+.guide__title small {
+  color: var(--lm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.guide__step > div > p {
+  margin: 0 !important;
+  color: var(--site-ink-2);
+}
+.guide__do {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.guide__do .codeblock {
+  margin: 0;
+}
+.guide__do .bubble {
+  margin-left: 0;
+  border-radius: 16px 16px 16px 4px;
+}
+.guide__do .result-canvas {
+  max-width: none;
+}
+.guide__result {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  border-radius: 14px;
+  background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
 }
-.md-frame .md h2 {
-  margin-top: 32px !important;
-  font-size: 19px;
+.guide__more {
+  margin: 0 !important;
+  color: var(--lm-muted);
+  font-size: 14px;
+}
+.guide__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--lm-font-mono);
+  font-size: 14px;
+}
+.files {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px dashed var(--lm-border);
+  border-radius: 12px;
+}
+.files b {
+  margin-bottom: 2px;
+  color: var(--lm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.files code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+.files code::before {
+  content: "+ ";
+  color: var(--lm-primary);
+  font-weight: 700;
 }
 
 /* 만든 과정 */
@@ -1756,8 +1901,25 @@ h1 {
   .dial-panel,
   .decisions,
   .evidence > div,
-  .fixes > div {
+  .fixes > div,
+  .who,
+  .who dl,
+  .guide__step {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .who {
+    justify-items: start;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  .who dl {
+    gap: 2px;
+  }
+  .who dd {
+    margin-bottom: 10px;
+  }
+  .guide__step {
+    gap: 12px;
   }
   .evidence > div,
   .fixes > div {

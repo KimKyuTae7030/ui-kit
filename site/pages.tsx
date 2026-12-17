@@ -1,9 +1,9 @@
 import RULES from "../ai/rules.md?raw";
-import SKILL from "../ai/SKILL.md?raw";
 import LINT_TEST from "../lint/eslint.lumen.test.mjs?raw";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import {
+  ABOUT,
   CATEGORIES,
   CHANGES,
   COLOR_TOKENS,
@@ -39,6 +40,7 @@ import {
   Icon,
   lookOf,
   PageHead,
+  ResultCard,
   Section,
   Sub,
   usePrefs,
@@ -53,146 +55,142 @@ const STORY = section("story");
 
 /* ───────── 시작하기 ───────── */
 
-export function Intro() {
+function Step({ id, title, optional, text, children }: { id: string; title: string; optional?: boolean; text: string; children: ReactNode }) {
   return (
-    <>
-      <PageHead section={START} title="소개">
-        <p className="lead">
-          Lumen UI는 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 shadcn 레지스트리로 소스
-          파일을 받고, AI는 Claude Code 스킬로 같은 규칙을 읽습니다. 누가 짜도 같은 화면이 나오게 하는 것이 목표입니다.
-        </p>
-      </PageHead>
-      <Section id="parts" title="세 부분">
-        <dl className="parts">
-          <dt>키트</dt>
-          <dd>
-            컴포넌트 {COMPONENTS.length}개와 토큰. props는 shadcn과 같고, 모양은 <code>lumen.css</code> 하나가 정합니다.
-            디자인은 바탕 값 세 개(색상 · 진하기 · 둥글기)로 바꿉니다.
-          </dd>
-          <dt>AI 안내</dt>
-          <dd>
-            Claude Code 스킬. 부품 찾기와 고르기, 추가 명령, 화면 규칙, 끝내기 전 확인을 적었습니다.{" "}
-            <a href="#/ai">AI로 시작</a>
-          </dd>
-          <dt>검사</dt>
-          <dd>
-            색 · 글자 크기를 토큰 밖에서 쓰면 lint가 막고, 모양이 달라지면 화면 비교({SHOTS}장)가 배포를 멈춥니다.
-          </dd>
-        </dl>
-      </Section>
-      <Section id="flow" title="만드는 흐름">
-        <ol className="flow">
-          <li>
-            <b>토큰 · 컴포넌트 CSS</b> <code>src/styles/lumen.css</code>
-          </li>
-          <li>
-            <b>컴포넌트</b> <code>src/components/ui/*.tsx</code> — shadcn props에 클래스만 붙임
-          </li>
-          <li>
-            <b>레지스트리</b> <code>registry.json</code> → <code>shadcn build</code> → <code>/r/*.json</code>
-          </li>
-          <li>
-            <b>AI 안내 · lint</b> <code>ai/*.md</code> · <code>lint/eslint.lumen.mjs</code> — 레지스트리 항목으로 함께 배포
-          </li>
-          <li>
-            <b>검사 · 배포</b> 타입 검사, lint 규칙 테스트, 화면 비교를 통과하면 GitHub Pages
-          </li>
-        </ol>
-      </Section>
-    </>
-  );
-}
-
-export function AiStart() {
-  return (
-    <>
-      <PageHead section={START} title="AI로 시작">
-        <p className="lead">
-          Claude Code가 이 키트를 알고 화면을 짜도록 스킬과 lint 규칙을 넣습니다. 팀원이 짜든 AI가 짜든 같은 규칙을
-          지킵니다.
-        </p>
-      </PageHead>
-      <Section id="before" title="먼저">
-        <p>
-          <a href="#/install">직접 시작</a>의 1단계(레지스트리 등록)를 합니다. AI도 같은 레지스트리에서 부품을 받습니다.
-        </p>
-      </Section>
-      <Section id="skill" title="1. 스킬 받기">
-        <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/ai-guide" />
-        <p>이 파일들이 들어옵니다.</p>
-        <ul className="md-list">
-          <li>
-            <code>.claude/skills/lumen-ui/SKILL.md</code> — 순서, 비슷한 것 중에서 고르기, 확인할 것
-          </li>
-          <li>
-            <code>.claude/skills/lumen-ui/rules.md</code> — <a href="#/rules">화면 규칙</a> 전체 (이 사이트와 같은 파일)
-          </li>
-          <li>
-            <code>.claude/skills/lumen-ui/components.md</code> — 컴포넌트 목록과 쓰임 (레지스트리에서 만듦)
-          </li>
-          <li>
-            <code>eslint.lumen.mjs</code> — lint 규칙 <code>lumen/no-raw-style</code>
-          </li>
-        </ul>
-      </Section>
-      <Section id="claude-md" title="2. CLAUDE.md 에 한 줄">
-        <CodeBlock label="CLAUDE.md" code="UI 는 .claude/skills/lumen-ui 스킬을 따른다." />
-      </Section>
-      <Section id="lint" title="3. lint 연결">
-        <CodeBlock
-          label="eslint.config.mjs"
-          code={`import lumen from "./eslint.lumen.mjs";\n\nexport default [\n  ...lumen,\n  // 프로젝트의 다른 설정\n];`}
-        />
-        <p>기존 화면이 걸리면 규칙을 끄지 말고, 지금 있는 오류를 기록해 두고 새 코드부터 지키게 합니다.</p>
-      </Section>
-      <Section id="mcp" title="4. 레지스트리 MCP (선택)">
-        <p>AI가 레지스트리를 직접 검색하고 예시를 읽게 합니다.</p>
-        <CodeBlock label="터미널" code="npx shadcn@latest mcp init --client claude" />
-      </Section>
-      <Section id="ask" title="이렇게 부탁하세요">
-        <ul className="md-list">
-          <li>“팀 알림 설정 화면 만들어 줘. 켜면 바로 반영되게.”</li>
-          <li>“이 목록이 비었을 때 화면을 키트 규칙대로 채워 줘.”</li>
-          <li>“이 화면을 키트 컴포넌트로 바꾸고 lint 까지 통과시켜 줘.”</li>
-        </ul>
-      </Section>
-      <Section id="skill-file" title="스킬 내용">
-        <p>AI가 읽는 SKILL.md 그대로입니다.</p>
-        <div className="md-frame">
-          <Markdown source={SKILL} />
+    <li className={optional ? "guide__step guide__step--optional" : "guide__step"}>
+      <div>
+        <div className="guide__title">
+          <h3 id={id}>{title}</h3>
+          {optional && <small>선택</small>}
         </div>
-      </Section>
-    </>
+        <p>{text}</p>
+      </div>
+      <div className="guide__do">{children}</div>
+    </li>
   );
 }
 
-export function Install() {
+function Files({ items }: { items: string[] }) {
+  return (
+    <div className="files">
+      <b>생기는 파일</b>
+      {items.map((file) => (
+        <code key={file}>{file}</code>
+      ))}
+    </div>
+  );
+}
+
+const STUCK = [
+  ["모양이 하나도 안 입혀져요", "전역 CSS에 lumen.css @import 가 있는지 보세요. 경로는 전역 CSS 파일 위치 기준입니다."],
+  ["@/lib/utils 를 못 찾아요", 'tsconfig 의 paths 에 "@/*": ["./src/*"] 가 있어야 합니다. shadcn init 이 만든 설정 그대로면 됩니다.'],
+  ["className 으로 준 Tailwind 유틸리티가 안 먹어요", "lumen.css 의 컴포넌트 규칙은 @layer components 안에 있어 유틸리티가 이깁니다. @import 가 Tailwind 보다 뒤에 있는지 보세요."],
+  ["AI가 키트를 안 써요", "CLAUDE.md 에 스킬을 따르라는 한 줄이 있는지, .claude/skills/lumen-ui/SKILL.md 가 있는지 보세요."],
+  ["lint 가 기존 화면에서 많이 걸려요", "규칙을 끄지 말고 지금 있는 오류를 기록해 두세요. 새 코드부터 지키게 됩니다."],
+];
+
+// 한 페이지에서 길을 고른다 — AI와 함께(#/start) · 직접(#/start/manual). 1단계와 마지막 단계는 같다
+export function Start({ manual = false }: { manual?: boolean }) {
   return (
     <>
-      <PageHead section={START} title="직접 시작">
-        <p className="lead">shadcn이 설정된 React 프로젝트라면 세 단계로 씁니다.</p>
+      <PageHead section={START} title="시작하기">
+        <p className="lead">shadcn이 설정된 React 프로젝트에서 씁니다. 길을 고르면 아래 단계가 바뀝니다.</p>
+        <ToggleGroup
+          type="single"
+          value={manual ? "manual" : "ai"}
+          onValueChange={(value) => go(value === "manual" ? "start/manual" : "start")}
+          aria-label="시작하는 길"
+        >
+          <ToggleGroupItem value="ai">AI와 함께</ToggleGroupItem>
+          <ToggleGroupItem value="manual">직접</ToggleGroupItem>
+        </ToggleGroup>
       </PageHead>
-      <Section id="registry" title="1. 레지스트리 등록">
+
+      <ol className="guide">
+        <Step id="registry" title="레지스트리 등록" text="한 번만 합니다. 팀원과 AI가 같은 곳에서 받습니다.">
+          <CodeBlock label="components.json" code={JSON.stringify({ registries: { "@lumen": REGISTRY_URL } }, null, 2)} />
+        </Step>
+
+        {manual ? (
+          <>
+            <Step id="add" title="컴포넌트 추가" text="필요한 것만 받습니다. 스타일과 utils가 함께 들어옵니다.">
+              <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/button @lumen/card" />
+              <Files items={["src/components/ui/button.tsx", "src/components/ui/card.tsx", "src/styles/lumen.css", "src/lib/utils.ts"]} />
+            </Step>
+            <Step id="css" title="스타일 연결" text="처음 한 번, 전역 CSS에 한 줄을 더합니다. 경로는 전역 CSS 파일 위치 기준입니다.">
+              <CodeBlock label="src/index.css" code={'@import "./styles/lumen.css";'} />
+              <CodeBlock label="src/app/globals.css (Next.js)" code={'@import "../styles/lumen.css";'} />
+            </Step>
+            <Step id="check" title="되는지 보기" text="버튼 하나를 넣어 봅니다. 아래처럼 보이면 끝입니다.">
+              <CodeBlock label="tsx" code={'import { Button } from "@/components/ui/button";\n\n<Button>저장</Button>'} />
+              <div className="guide__result">
+                <Button>저장</Button>
+              </div>
+            </Step>
+          </>
+        ) : (
+          <>
+            <Step id="guide" title="AI 안내 받기" text="Claude Code 스킬과 lint 규칙이 함께 들어옵니다.">
+              <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/ai-guide" />
+              <Files
+                items={[
+                  ".claude/skills/lumen-ui/SKILL.md",
+                  ".claude/skills/lumen-ui/rules.md",
+                  ".claude/skills/lumen-ui/components.md",
+                  "eslint.lumen.mjs",
+                ]}
+              />
+            </Step>
+            <Step id="connect" title="두 줄 연결" text="AI에게 스킬을 따르라고 알리고, lint 규칙을 켭니다.">
+              <CodeBlock label="CLAUDE.md" code="UI 는 .claude/skills/lumen-ui 스킬을 따른다." />
+              <CodeBlock
+                label="eslint.config.mjs"
+                code={`import lumen from "./eslint.lumen.mjs";\n\nexport default [\n  ...lumen,\n  // 프로젝트의 다른 설정\n];`}
+              />
+            </Step>
+            <Step id="ask" title="말로 부탁하기" text="부품 이름은 적지 않아도 됩니다. 스킬이 고르고, 아래처럼 키트 부품으로 짠 화면이 나옵니다.">
+              <div className="bubble">팀 알림 설정 화면 만들어 줘. 켜면 바로 반영되게.</div>
+              <ResultCard />
+              <p className="guide__more">
+                이런 부탁도 됩니다. “이 목록이 비었을 때 화면을 키트 규칙대로 채워 줘.” “이 화면을 키트 컴포넌트로 바꾸고 lint 까지
+                통과시켜 줘.”
+              </p>
+            </Step>
+            <Step id="mcp" title="AI가 레지스트리를 직접 찾게" optional text="AI가 레지스트리를 검색하고 예시를 읽습니다.">
+              <CodeBlock label="터미널" code="npx shadcn@latest mcp init --client claude" />
+            </Step>
+          </>
+        )}
+
+        <Step id="team-design" title="우리 팀 디자인으로" optional text="다이얼에서 맞춘 값을 붙이면 전체가 바뀝니다. 다크는 class 하나입니다.">
+          <CodeBlock label="index.html" code={'<html class="dark" data-design="mine">'} />
+          <p className="guide__more">
+            값은 <a href="#/design">디자인 · 테마</a>의 다이얼에서 맞춰 복사합니다.
+          </p>
+        </Step>
+      </ol>
+
+      <Section id="stuck" title="막히면">
+        <Accordion>
+          {STUCK.map(([question, answer]) => (
+            <AccordionItem key={question}>
+              <AccordionTrigger>{question}</AccordionTrigger>
+              <AccordionContent>{answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Section>
+
+      <Section id="files" title="AI가 읽는 파일">
         <p>
-          <code>components.json</code> 에 한 번 더합니다.
+          스킬은 순서와 고르기 표, 확인할 것을 담고 있습니다. 화면 규칙은 이 사이트의 <a href="#/rules">화면 규칙</a>과 같은
+          파일입니다.
         </p>
-        <CodeBlock label="components.json" code={JSON.stringify({ registries: { "@lumen": REGISTRY_URL } }, null, 2)} />
-      </Section>
-      <Section id="add" title="2. 컴포넌트 추가">
-        <p>스타일과 utils가 함께 들어옵니다.</p>
-        <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/button @lumen/card" />
-      </Section>
-      <Section id="css" title="3. 스타일 연결">
-        <p>처음 한 번, 전역 CSS에 한 줄을 더합니다. 경로는 전역 CSS 파일 위치 기준입니다.</p>
-        <CodeBlock label="src/index.css" code={'@import "./styles/lumen.css";'} />
-        <CodeBlock label="src/app/globals.css (Next.js)" code={'@import "../styles/lumen.css";'} />
-      </Section>
-      <Section id="design" title="디자인과 다크">
-        <p>
-          html에 <code>data-design</code> 과 <code>dark</code> 클래스를 둡니다. 우리 팀 값은{" "}
-          <a href="#/design">디자인 · 테마</a>의 다이얼로 맞춰 복사합니다.
+        <p className="guide__links">
+          <a href={`${REPO_URL}/blob/main/ai/SKILL.md`}>SKILL.md</a>
+          <a href={`${REPO_URL}/blob/main/ai/rules.md`}>rules.md</a>
+          <a href={`${REPO_URL}/blob/main/lint/eslint.lumen.mjs`}>eslint.lumen.mjs</a>
         </p>
-        <CodeBlock label="index.html" code={'<html class="dark" data-design="warm">'} />
       </Section>
     </>
   );
@@ -201,31 +199,21 @@ export function Install() {
 export function Update() {
   return (
     <>
-      <PageHead section={START} title="업데이트 · 문제 해결">
-        <p className="lead">새 판은 변경 이력에 적힌 항목을 다시 추가하면 반영됩니다. 막히면 아래부터 보세요.</p>
+      <PageHead section={START} title="업데이트">
+        <p className="lead">새 판은 변경 이력에 적힌 항목을 다시 추가하면 반영됩니다.</p>
       </PageHead>
-      <Section id="update" title="업데이트">
+      <Section id="update" title="다시 추가하기">
         <p>
           <a href="#/changelog">변경 이력</a>의 ‘다시 추가’ 명령을 복사해 실행합니다. <code>--overwrite</code> 는 묻지 않고
           덮어쓰니, 프로젝트에서 고친 파일이면 먼저 git으로 견주어 보세요.
         </p>
         <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/lumen-styles --overwrite" />
       </Section>
-      <Section id="troubleshooting" title="문제 해결">
-        <div className="faq">
-          {[
-            ["모양이 하나도 안 입혀져요", "전역 CSS에 lumen.css @import 가 있는지 보세요. 경로는 전역 CSS 파일 위치 기준입니다."],
-            ["@/lib/utils 를 못 찾아요", "tsconfig 의 paths 에 \"@/*\": [\"./src/*\"] 가 있어야 합니다. shadcn init 이 만든 설정 그대로면 됩니다."],
-            ["className 으로 준 Tailwind 유틸리티가 안 먹어요", "lumen.css 의 컴포넌트 규칙은 @layer components 안에 있어 유틸리티가 이깁니다. @import 가 Tailwind 보다 뒤에 있는지 보세요."],
-            ["AI가 키트를 안 써요", "CLAUDE.md 에 스킬을 따르라는 한 줄이 있는지, .claude/skills/lumen-ui/SKILL.md 가 있는지 보세요."],
-            ["lint 가 기존 화면에서 많이 걸려요", "규칙을 끄지 말고 지금 있는 오류를 기록해 두세요. 새 코드부터 지키게 됩니다."],
-          ].map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
+      <Section id="breaking" title="기존 화면이 바뀌는 변경">
+        <p>
+          변경 이력에 <Badge variant="destructive">기존 화면이 바뀜</Badge> 이 붙은 항목은 받기 전에 영향을 봅니다. 막히면{" "}
+          <a href="#/start">시작하기</a>의 ‘막히면’을 보세요.
+        </p>
       </Section>
     </>
   );
@@ -594,7 +582,7 @@ export function Changelog() {
       <PageHead section={CHANGELOG} title="변경 이력">
         <p className="lead">
           프로젝트에 영향이 있는 변경입니다. ‘다시 추가’에 적힌 항목을 <code>--overwrite</code> 로 다시 추가하면
-          반영됩니다. 올리는 법은 <a href="#/update">업데이트 · 문제 해결</a>에 있습니다.
+          반영됩니다. 올리는 법은 <a href="#/update">업데이트</a>에 있습니다.
         </p>
       </PageHead>
       <div className="timeline">
@@ -611,7 +599,7 @@ export function Changelog() {
                     <div className="readd">
                       <span>다시 추가</span>
                       {item.readd.map((n) => (
-                        <a key={n} href={n === "lumen-styles" ? "#/tokens" : n === "ai-guide" || n === "eslint" ? "#/ai" : `#/c/${n}`}>
+                        <a key={n} href={n === "lumen-styles" ? "#/tokens" : n === "ai-guide" || n === "eslint" ? "#/start" : `#/c/${n}`}>
                           <code>@lumen/{n}</code>
                         </a>
                       ))}
@@ -656,15 +644,9 @@ export function Story() {
       <PageHead section={STORY} title="만든 과정" />
       <dl className="parts story-intro">
         <dt>회사에서 한 일</dt>
-        <dd>
-          제품 4개가 함께 쓰는 UI 키트를 2개월 동안 만들었습니다. 개발은 혼자 맡아, 기획 목업을 컴포넌트와 레지스트리로
-          옮기고 자동 검사와 AI 안내까지 만들었습니다.
-        </dd>
+        <dd>{ABOUT.work}</dd>
         <dt>이 사이트</dt>
-        <dd>
-          그 코드는 회사 것이라 공개할 수 없어서, 같은 구조를 처음부터 다시 만든 것입니다. 회사 코드와 디자인은 들어
-          있지 않습니다.
-        </dd>
+        <dd>{ABOUT.site}</dd>
       </dl>
 
       <Section id="map" title="한 장으로 보는 구조">
@@ -719,7 +701,7 @@ export function Story() {
             <p>AI로 화면을 짜는 일이 늘었지만, AI는 팀의 부품과 규칙을 몰라 임의의 색과 크기를 썼습니다.</p>
             <p>Claude Code 스킬을 배포하고, 사람과 AI가 같은 규칙 파일을 보게 했습니다. 토큰 밖의 색과 글자 크기는 직접 만든 lint 규칙이 막습니다.</p>
             <div>
-              <Proof on="화면에서" links={[["AI로 시작", "#/ai"], ["화면 규칙", "#/rules"]]} />
+              <Proof on="화면에서" links={[["AI와 함께 시작하기", "#/start"], ["화면 규칙", "#/rules"]]} />
               <Proof on="코드에서" links={[["ai/SKILL.md", FILE("ai/SKILL.md")], [`lint 테스트 ${LINT_CASES}건`, FILE("lint/eslint.lumen.test.mjs")]]} />
             </div>
           </div>
@@ -786,7 +768,7 @@ export function Story() {
           {[
             ["lint 규칙이 너비 값까지 막았습니다.", "규칙을 쓰자마자 돌린 테스트가 실패했습니다.", "색 · 글자 크기 · 둥글기만 막도록 좁혔습니다. 이 저장소에 걸자 예시 코드 한 곳을 바로 잡아냈습니다."],
             ["사이트가 통째로 하얗게 떴습니다.", "배포 전에 화면을 열어 확인하다 찾았습니다.", "예시 코드를 뽑는 부분이 여러 줄 import 를 못 읽던 것이라, 읽게 고쳤습니다."],
-            ["쇼케이스 오른쪽이 비어 보였습니다.", "틀과 내용의 너비를 재서 견주었습니다.", "새 클래스 이름이 기존 것과 겹쳐 스타일이 섞인 것이라, 이름을 바꿨습니다."],
+            ["바꾸지 않은 쇼케이스가 화면 비교에서 실패했습니다.", "배포 전에 돌린 화면 비교가 막았고, 차이 그림을 보니 글자 가장자리만 달랐습니다.", "위쪽에 더한 글의 높이가 소수점이라 반 픽셀 밀린 것이었습니다. 쇼케이스만 남기고 찍도록 테스트를 고쳤습니다."],
           ].map(([what, how, fix]) => (
             <div key={what}>
               <p>{what}</p>

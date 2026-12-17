@@ -2,7 +2,10 @@
 import { createContext, type CSSProperties, type PointerEvent, type ReactNode, useContext, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { CHANGES, type Design, DESIGNS, REPO_URL, type Section as SectionType, VERSION } from "./kit";
@@ -273,5 +276,33 @@ export function DocFooter() {
         <a href={REPO_URL}>GitHub</a>
       </span>
     </footer>
+  );
+}
+
+// “팀 알림 설정 화면 만들어 줘”의 결과 — 실제 키트 부품. 첫 화면과 시작하기가 같이 쓴다
+export function ResultCard() {
+  return (
+    <div className="result-canvas">
+      <Card>
+        <CardHeader>
+          <CardTitle>팀 알림</CardTitle>
+          <CardDescription>바꾸면 바로 반영됩니다.</CardDescription>
+        </CardHeader>
+        <CardContent className="result-switches">
+          <Label>
+            새 작업이 배정되면
+            <Switch defaultChecked />
+          </Label>
+          <Label>
+            마감 하루 전
+            <Switch defaultChecked />
+          </Label>
+          <Label>
+            주간 요약 메일
+            <Switch />
+          </Label>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

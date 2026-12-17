@@ -47,7 +47,7 @@ npx shadcn@latest add @lumen/button @lumen/card    # 직접
 npx shadcn@latest add @lumen/ai-guide              # AI 안내 + lint 규칙
 ```
 
-전역 CSS 에 `@import "./styles/lumen.css";` 한 줄. 자세한 것은 사이트의 [AI로 시작](https://kimkyutae7030.github.io/ui-kit/#/ai) · [직접 시작](https://kimkyutae7030.github.io/ui-kit/#/install).
+전역 CSS 에 `@import "./styles/lumen.css";` 한 줄. 자세한 것은 사이트의 [시작하기](https://kimkyutae7030.github.io/ui-kit/#/start) — 위에서 “AI와 함께” · “직접” 중 길을 고릅니다.
 
 ## 개발
 
