@@ -6,7 +6,7 @@ export const props = [
   { name: "...props", type: "button 속성", default: "", description: "type · disabled · onClick 등 그대로" },
 ];
 
-/** 모양 */
+/** 모양 — 강조(default)는 한 화면에 하나만 둡니다. 나머지 동작은 외곽선 · 고스트로, 되돌릴 수 없는 동작은 위험(destructive)으로 씁니다. */
 export function Variants() {
   return (
     <>
@@ -20,7 +20,7 @@ export function Variants() {
   );
 }
 
-/** 크기 */
+/** 크기 — 표 · 도구 막대처럼 촘촘한 곳은 sm, 첫 화면 행동 유도는 lg. 아이콘만 있는 단추는 icon 에 aria-label 을 함께 줍니다. */
 export function Sizes() {
   return (
     <>
@@ -34,7 +34,7 @@ export function Sizes() {
   );
 }
 
-/** 상태 */
+/** 상태 — disabled 면 누를 수 없고 흐려집니다. 왜 막혔는지는 옆 글로 알려 주세요. */
 export function States() {
   return (
     <>

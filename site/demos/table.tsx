@@ -11,7 +11,7 @@ const rows = [
   { name: "다크 테마 대비 점검", owner: "서연", status: "지연" },
 ];
 
-/** 작업 목록 */
+/** 작업 목록 — 넓으면 바깥 틀이 가로로 넘깁니다. 상태 열은 Badge 로 보입니다. */
 export function Tasks() {
   return (
     <div style={{ width: 460 }}>

@@ -6,7 +6,7 @@ export const props = [
   { name: "...props", type: "select 속성", default: "", description: "value · onChange · disabled 등 그대로" },
 ];
 
-/** 기본 */
+/** 기본 — 고를 것이 다섯 개 안팎일 때. 브라우저 기본이라 키보드 · 모바일이 그대로 동작합니다. */
 export function Basic() {
   return (
     <div style={{ display: "grid", gap: 6 }}>

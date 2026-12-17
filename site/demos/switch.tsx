@@ -8,7 +8,7 @@ export const props = [
   { name: "...props", type: "input 속성", default: "", description: "name · disabled 등 그대로" },
 ];
 
-/** 설정 */
+/** 설정 — 누르면 바로 반영되는 설정에 씁니다. 저장 버튼을 눌러야 반영되면 체크박스를 쓰세요. */
 export function Settings() {
   return (
     <div style={{ display: "grid", gap: 12, width: 260 }}>

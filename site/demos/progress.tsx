@@ -5,7 +5,7 @@ export const props = [
   { name: "...props", type: "div 속성", default: "", description: "aria-label 로 무엇의 진행인지 알려 주세요" },
 ];
 
-/** 진행 */
+/** 진행 — 얼마나 남았는지 알 수 있을 때 씁니다. aria-label 로 무엇의 진행인지 알려 주세요. */
 export function Steps() {
   return (
     <div style={{ display: "grid", gap: 12, width: 320 }}>

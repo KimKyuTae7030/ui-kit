@@ -5,7 +5,7 @@ export const props = [
   { component: "Alert", name: "children", type: "ReactNode", default: "", description: "맨 앞에 svg 아이콘을 두면 왼쪽 칸에 놓입니다" },
 ];
 
-/** 기본 · 위험 */
+/** 기본 · 위험 — 화면 안에 남겨 둘 알림입니다. 맨 앞에 아이콘을 두면 왼쪽 칸에 놓입니다. */
 export function Variants() {
   return (
     <div style={{ display: "grid", gap: 12, width: 420 }}>

@@ -1,4 +1,4 @@
-// 첫 화면 '키트로 만든 화면' — 키트 컴포넌트만으로 짠 업무 앱. 디자인 · 테마를 바꾸면 전체가 함께 바뀐다
+// 첫 화면 '키트로 만든 화면' — 키트 컴포넌트만으로 짠 업무 앱. 그림이 아니라 눌러지는 실제 부품이고, 디자인 · 테마를 바꾸면 전체가 함께 바뀐다
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ const VARIANT = { "진행 중": "default", 완료: "secondary", 지연: "destruc
 
 export function Showcase() {
   return (
-    <div className="app" inert>
+    <div className="app">
       <aside className="app-side">
         <div className="app-brand">
           <span className="brand-mark" />

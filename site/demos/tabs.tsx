@@ -7,7 +7,7 @@ export const props = [
   { component: "TabsContent", name: "value", type: "string", default: "", description: "보일 탭의 값" },
 ];
 
-/** 기본 */
+/** 기본 — 같은 자리에서 내용을 바꿔 볼 때 씁니다. ← → 로 옮기고, disabled 탭은 건너뜁니다. */
 export function Basic() {
   return (
     <Tabs defaultValue="overview" style={{ width: 380 }}>

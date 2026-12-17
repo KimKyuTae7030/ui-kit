@@ -7,7 +7,7 @@ export const props = [
   { name: "...props", type: "label 속성", default: "", description: "그대로" },
 ];
 
-/** 칸 위 · 칸 옆 */
+/** 칸 위 · 칸 옆 — 입력 칸은 위에, 체크박스 · 스위치는 감싸서 옆에 둡니다. */
 export function Placement() {
   return (
     <div style={{ display: "grid", gap: 16, width: 280 }}>

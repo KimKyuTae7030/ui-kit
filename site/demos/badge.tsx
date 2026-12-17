@@ -5,7 +5,7 @@ export const props = [
   { name: "...props", type: "span 속성", default: "", description: "그대로" },
 ];
 
-/** 모양 */
+/** 모양 — 상태를 색으로만 말하지 말고 글자로도 적습니다 — 진행 중 · 완료 · 지연. */
 export function Variants() {
   return (
     <>

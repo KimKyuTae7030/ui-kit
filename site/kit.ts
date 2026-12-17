@@ -5,7 +5,7 @@ import changes from "../changes.json";
 import registry from "../registry.json";
 
 export type Prop = { component?: string; name: string; type: string; default: string; description: string };
-export type Example = { id: string; title: string; Demo: ComponentType; code: string };
+export type Example = { id: string; title: string; description: string; Demo: ComponentType; code: string };
 export type Doc = {
   name: string;
   title: string;
@@ -56,9 +56,11 @@ export const COMPONENTS: Doc[] = (registry.items as RegistryItem[])
       description: item.description,
       category: item.categories?.[0] ?? "기타",
       props: (demo.props as Prop[] | undefined) ?? [],
-      examples: [...source.matchAll(/\/\*\* (.+?) \*\/\nexport function (\w+)\(\)/g)].map(([, title, fn]) => ({
+      // 예시 = /** 제목 — 설명 */ 바로 아래 export function
+      examples: [...source.matchAll(/\/\*\* (.+?)(?: — (.+?))? \*\/\nexport function (\w+)\(\)/g)].map(([, title, description = "", fn]) => ({
         id: fn.toLowerCase(),
         title,
+        description,
         Demo: demo[fn] as ComponentType,
         code: exampleCode(source, fn),
       })),
@@ -102,33 +104,45 @@ export const INSTALL = "npx shadcn@latest add @lumen/button";
 export const REGISTRY_URL = new URL("r/", location.href.split(/[?#]/)[0]).href + "{name}.json"; // URL() 은 { } 를 인코딩한다
 export const REPO_URL = "https://github.com/KimKyuTae7030/ui-kit";
 
-export type Page = { path: string; title: string; group?: string };
-export const SECTIONS: { id: string; label: string; pages: Page[] }[] = [
+export type Page = { path: string; title: string; group?: string; note?: string };
+export type Section = { id: string; label: string; icon: IconName; pages: Page[] };
+export type IconName = "rocket" | "palette" | "grid" | "history";
+export const SECTIONS: Section[] = [
   {
     id: "start",
     label: "시작하기",
+    icon: "rocket",
     pages: [
-      { path: "intro", title: "소개" },
-      { path: "install", title: "설치" },
+      { path: "intro", title: "소개", note: "원칙 · 만드는 흐름" },
+      { path: "install", title: "직접 시작", note: "레지스트리 · 추가 명령" },
+      { path: "update", title: "업데이트 · 문제 해결", note: "다시 추가 · 막힐 때" },
+      { path: "request", title: "추가 요청", note: "없는 부품 · 고칠 점" },
     ],
   },
   {
     id: "foundations",
     label: "기초",
+    icon: "palette",
     pages: [
-      { path: "design", title: "디자인 · 테마" },
-      { path: "tokens", title: "토큰" },
+      { path: "design", title: "디자인 · 테마", note: "3종 · 밝은/어두운" },
+      { path: "tokens", title: "토큰", note: "색 · 글자 · 둥글기" },
     ],
   },
   {
     id: "components",
     label: "컴포넌트",
+    icon: "grid",
     pages: [
       { path: "components", title: "전체 보기" },
       ...COMPONENTS.map((c) => ({ path: `c/${c.name}`, title: c.title, group: c.category })),
     ],
   },
-  { id: "changelog", label: "변경 이력", pages: [{ path: "changelog", title: "변경 이력" }] },
+  {
+    id: "changelog",
+    label: "변경 이력",
+    icon: "history",
+    pages: [{ path: "changelog", title: "UI kit 변경", note: "다시 받을 명령" }],
+  },
 ];
 
 export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === path));
@@ -149,3 +163,26 @@ export const SEARCH: SearchItem[] = [
   ...COLOR_TOKENS.map(([name, label]) => ({ path: "tokens", title: name, kind: "토큰", text: `${name} ${label}` })),
   ...TEXT_TOKENS.map(([name, size, use]) => ({ path: "tokens", title: name, kind: "토큰", text: `${name} ${size} ${use}` })),
 ];
+
+// 이 컴포넌트가 마지막으로 바뀐 변경 이력 (다시 추가에 이름이 있는 가장 새 판)
+export const lastChange = (name: string) => CHANGES.find((c) => c.items.some((i) => i.readd?.includes(name)));
+
+// 말로 찾기 — 낱말이 이름에 있으면 2점, 설명에 있으면 1점. 높은 것부터
+export function findComponents(text: string) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return COMPONENTS.map((c) => {
+    const name = `${c.title} ${c.en} ${c.name}`.toLowerCase();
+    const description = c.description.toLowerCase();
+    const score = words.reduce((n, w) => n + (name.includes(w) ? 2 : 0) + (description.includes(w) ? 1 : 0), 0);
+    return { c, score };
+  })
+    .filter((r) => r.score)
+    .sort((a, b) => b.score - a.score)
+    .filter((r, _, [best]) => r.score * 2 > best.score) // 1등의 절반 이하는 '비슷한 것'으로 보이지 않는다
+    .slice(0, 3)
+    .map((r) => r.c);
+}
+
+export const ISSUES_URL = `${REPO_URL}/issues/new`;
+export const SHOTS = (COMPONENTS.reduce((n, c) => n + c.examples.length, 0) + 1) * Object.keys(DESIGNS).length * 2; // tests/visual.spec.ts 와 같은 셈

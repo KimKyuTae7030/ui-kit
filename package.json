@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.17.1",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && shadcn build --output dist/r",
+    "build": "vite build && shadcn build --output dist/r && node scripts/llms.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "check": "tsc",
     "test:visual": "playwright test",

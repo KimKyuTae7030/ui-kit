@@ -5,7 +5,7 @@ export const props = [
   { name: "decorative", type: "boolean", default: "true", description: "false 면 화면 읽기 프로그램에 구분선으로 알립니다" },
 ];
 
-/** 가로 · 세로 */
+/** 가로 · 세로 — 가로는 구획 사이, 세로는 한 줄 안의 항목 사이에 씁니다. */
 export function Orientation() {
   return (
     <div style={{ width: 280, fontSize: 14 }}>

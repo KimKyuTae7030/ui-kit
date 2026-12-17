@@ -6,27 +6,41 @@ import { createRoot } from "react-dom/client";
 
 import { Kbd } from "@/components/ui/kbd";
 
-import { COMPONENTS, type Design, DESIGNS, REPO_URL, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
-import { Changelog, ComponentPage, ComponentsIndex, DesignPage, Home, Install, Intro, NotFound, Tokens } from "./pages";
-import { go, Icon, Prefs, ThemeToggle } from "./ui";
+import { COMPONENTS, type Design, DESIGNS, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
+import { Home } from "./home";
+import {
+  Changelog,
+  ComponentPage,
+  ComponentsIndex,
+  DesignPage,
+  Install,
+  Intro,
+  NotFound,
+  Request,
+  Tokens,
+  Update,
+} from "./pages";
+import { CopyButton, DocFooter, go, Icon, Prefs, ThemeToggle, Tile } from "./ui";
 
 // ?design=warm&theme=dark 로 열 수 있다 — 화면 비교 테스트 · 링크 공유
 const query = new URLSearchParams(location.search);
 const saved = (key: string) => query.get(key) ?? localStorage.getItem(`lumen-${key}`);
 const readPath = () => location.hash.replace(/^#\/?/, "");
 
+const PAGES: Record<string, ComponentType> = {
+  intro: Intro,
+  install: Install,
+  update: Update,
+  request: Request,
+  design: DesignPage,
+  tokens: Tokens,
+  components: ComponentsIndex,
+  changelog: Changelog,
+};
+
 function Page({ path }: { path: string }) {
-  if (path === "") return <Home />;
   if (path.startsWith("c/")) return <ComponentPage name={path.slice(2)} />;
-  const pages: Record<string, ComponentType> = {
-    intro: Intro,
-    install: Install,
-    design: DesignPage,
-    tokens: Tokens,
-    components: ComponentsIndex,
-    changelog: Changelog,
-  };
-  const Found = pages[path] ?? NotFound;
+  const Found = PAGES[path] ?? NotFound;
   return <Found />;
 }
 
@@ -35,8 +49,9 @@ function Sidebar({ path }: { path: string }) {
   if (!section) return <aside className="sidebar" />;
   let group: string | undefined;
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" data-tone={section.id}>
       <div className="sidebar-title">
+        <Tile section={section} />
         {section.label}
         {section.id === "components" && <span className="mono muted">{COMPONENTS.length}</span>}
       </div>
@@ -57,35 +72,88 @@ function Sidebar({ path }: { path: string }) {
   );
 }
 
-// 본문의 h2 로 목차를 만들고, 스크롤하면 지금 읽는 제목을 표시한다
+// 본문을 마크다운으로 — 예시 무대 자리에는 그 예시 코드를 넣는다
+function toMarkdown(root: HTMLElement, path: string) {
+  const doc = COMPONENTS.find((c) => `c/${c.name}` === path);
+  const text = (el: Element) => {
+    const copy = el.cloneNode(true) as Element;
+    copy.querySelectorAll("button").forEach((b) => b.remove());
+    return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
+  };
+  const out: string[] = [];
+  const walk = (el: Element) => {
+    for (const child of el.children) {
+      const example = child.getAttribute("data-example");
+      if (example) {
+        const code = doc?.examples.find((e) => e.id === example)?.code;
+        if (code) out.push("```tsx\n" + code + "\n```");
+      } else if (child.matches(".stage--hero, [role=tablist], .design-picker-wrap, .crumb, .doc-footer, button")) {
+        continue;
+      } else if (/^H[1-3]$/.test(child.tagName)) {
+        out.push(`${"#".repeat(Number(child.tagName[1]))} ${text(child)}`);
+      } else if (child.tagName === "P") {
+        out.push(text(child));
+      } else if (child.tagName === "PRE") {
+        out.push("```\n" + child.textContent + "\n```");
+      } else if (child.tagName === "LI") {
+        out.push(`- ${text(child)}`);
+      } else if (child.tagName === "TABLE") {
+        const rows = [...child.querySelectorAll("tr")].map((tr) => `| ${[...tr.children].map(text).join(" | ")} |`);
+        out.push([rows[0], rows[0].replace(/[^|]+/g, " --- "), ...rows.slice(1)].join("\n"));
+      } else {
+        walk(child);
+      }
+    }
+  };
+  walk(root);
+  return out.join("\n\n");
+}
+
+// 본문의 h2 · h3 로 목차를 만들고, 스크롤하면 지금 읽는 제목을 표시한다
 function Toc({ path }: { path: string }) {
-  const [items, setItems] = useState<{ id: string; text: string }[]>([]);
+  const [items, setItems] = useState<{ id: string; text: string; level: number }[]>([]);
   const [active, setActive] = useState("");
+  const [markdown, setMarkdown] = useState("");
   useEffect(() => {
-    const headings = [...document.querySelectorAll<HTMLElement>(".article h2[id]")];
-    setItems(headings.map((h) => ({ id: h.id, text: h.textContent ?? "" })));
+    const article = document.querySelector<HTMLElement>(".article")!;
+    const headings = [...article.querySelectorAll<HTMLElement>("h2[id], h3[id]")];
+    setItems(headings.map((h) => ({ id: h.id, text: h.textContent ?? "", level: h.tagName === "H3" ? 3 : 2 })));
+    setMarkdown(toMarkdown(article, path));
     const onScroll = () => setActive(headings.filter((h) => h.getBoundingClientRect().top < 120).at(-1)?.id ?? "");
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
   }, [path]);
-  if (!items.length) return <aside className="toc" />;
   return (
     <aside className="toc">
-      <div className="toc-title">이 페이지</div>
-      {items.map((item) => (
-        <a
-          key={item.id}
-          href={`#${item.id}`}
-          aria-current={item.id === active ? "location" : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          {item.text}
+      <div className="toc-actions">
+        <CopyButton text={markdown} label="마크다운 복사" />
+        <a className="lm-btn lm-btn--ghost lm-btn--sm" href="llms.txt">
+          <Icon name="file" />
+          llms.txt
         </a>
-      ))}
+      </div>
+      {items.length > 0 && (
+        <>
+          <div className="toc-title">이 페이지에서</div>
+          <nav className="toc-list">
+            {items.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                data-level={item.level}
+                aria-current={item.id === active ? "location" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                {item.text}
+              </a>
+            ))}
+          </nav>
+        </>
+      )}
     </aside>
   );
 }
@@ -186,10 +254,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.classList.toggle("dark", dark);
-    if (design === "lumen") delete html.dataset.design;
-    else html.dataset.design = design;
+    document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("lumen-design", design);
     localStorage.setItem("lumen-theme", dark ? "dark" : "light");
   }, [design, dark]);
@@ -197,7 +262,7 @@ function App() {
   const section = sectionOf(path);
 
   return (
-    <Prefs.Provider value={{ design, setDesign, dark, setDark }}>
+    <Prefs.Provider value={{ design, setDesign, dark, setDark, openSearch: () => setSearching(true) }}>
       <header className="site-header">
         <a className="brand" href="#/">
           <span className="brand-mark" />
@@ -218,9 +283,6 @@ function App() {
             <Kbd>⌘K</Kbd>
           </button>
           <ThemeToggle />
-          <a className="lm-btn lm-btn--ghost lm-btn--icon" href={REPO_URL} aria-label="GitHub">
-            <Icon name="github" />
-          </a>
         </div>
       </header>
 
@@ -229,8 +291,9 @@ function App() {
       ) : (
         <div className="docs">
           <Sidebar path={path} />
-          <main className="article" key={path}>
+          <main className="article" key={path} data-tone={section?.id}>
             <Page path={path} />
+            <DocFooter />
           </main>
           <Toc path={path} />
         </div>
