@@ -59,16 +59,29 @@ function Hero() {
   );
 }
 
-// 누가 · 무엇을 — 만든 과정의 첫 두 줄을 첫 화면에도 둔다
+// 누가 · 무엇을 — 회사에서 한 일을 다시 만든 것이 이 사이트라는 관계를 두 칸과 화살표로
 function Who() {
   return (
     <section className="who">
-      <dl>
-        <dt>회사에서 한 일</dt>
-        <dd>{ABOUT.work}</dd>
-        <dt>이 사이트</dt>
-        <dd>{ABOUT.site}</dd>
-      </dl>
+      <div className="who-node">
+        <small>회사에서 한 일</small>
+        <b>여러 제품이 함께 쓰는 UI 키트</b>
+        <ul>
+          {ABOUT.facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="who-arrow">
+        <span>다시 만듦</span>
+      </div>
+      <div className="who-node who-node--end">
+        <small>이 사이트</small>
+        <b>같은 구조의 공개판</b>
+        <ul>
+          <li>회사 코드와 디자인 없음</li>
+        </ul>
+      </div>
       <Button variant="outline" onClick={() => go("story")}>
         만든 과정
       </Button>
