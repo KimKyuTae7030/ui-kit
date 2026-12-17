@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "lumen",
+  "homepage": "https://kimkyutae7030.github.io/lumen-ui/",
+  "items": [
+    {
+      "name": "lumen-styles",
+      "type": "registry:theme",
+      "title": "Lumen 스타일",
+      "description": "토큰 · 디자인 3종 · 다크 테마 · 컴포넌트 CSS. 모든 컴포넌트가 이 항목을 함께 받는다.",
+      "docs": "src/styles/lumen.css 를 넣었습니다. 전역 CSS 에 @import 한 줄을 더하세요 — src/index.css 면 @import \"./styles/lumen.css\"; · src/app/globals.css 면 @import \"../styles/lumen.css\";",
+      "files": [{ "path": "src/styles/lumen.css", "type": "registry:file", "target": "~/src/styles/lumen.css" }]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "누르면 동작을 실행한다. 변형 6개 · 크기 4개, props 는 shadcn Button 과 같다.",
+      "registryDependencies": ["utils", "@lumen/lumen-styles"],
+      "files": [{ "path": "src/components/ui/button.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "상태 · 분류를 짧게 표시한다.",
+      "registryDependencies": ["utils", "@lumen/lumen-styles"],
+      "files": [{ "path": "src/components/ui/badge.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "한 줄 글 입력. aria-invalid 로 오류 상태를 표시한다.",
+      "registryDependencies": ["utils", "@lumen/lumen-styles"],
+      "files": [{ "path": "src/components/ui/input.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "관련 내용을 한 덩어리로 묶는다. Header · Title · Description · Content · Footer.",
+      "registryDependencies": ["utils", "@lumen/lumen-styles"],
+      "files": [{ "path": "src/components/ui/card.tsx", "type": "registry:ui" }]
+    }
+  ]
+}

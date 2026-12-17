@@ -1,0 +1,27 @@
+{
+  "name": "lumen-ui",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && shadcn build --output dist/r",
+    "preview": "vite preview --port 4173 --strictPort",
+    "check": "tsc",
+    "test:visual": "playwright test",
+    "test:visual:update": "docker run --rm -v \"$PWD\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.63.0-noble sh -c 'npm i -g pnpm@10.17.1 >/dev/null && pnpm install --frozen-lockfile && pnpm build && pnpm exec playwright test --update-snapshots'"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.19.3",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "clsx": "2.1.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "shadcn": "4.22.1",
+    "tailwind-merge": "3.5.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.1"
+  }
+}
