@@ -1,4 +1,4 @@
-// 첫 화면 — 한 문장과 도면 한 장(실제 버튼을 잰 치수선 + 다이얼) · 부품 이름표가 붙은 쇼케이스 · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
+// 첫 화면 — 한 문장과 ‘두 길, 한 화면’ 그림 · 회사 일과 이 사이트의 관계 · 부품 이름표가 붙은 쇼케이스 · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
 import SKILL from "../ai/SKILL.md?raw";
 import LINT from "../lint/eslint.lumen.mjs?raw";
 
@@ -8,14 +8,53 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
-import { Anatomy, Parts } from "./anatomy";
-import { ABOUT, CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS, VERSION } from "./kit";
+import { Parts } from "./anatomy";
+import { ABOUT, CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS } from "./kit";
 import { Showcase } from "./showcase";
-import { CodeBlock, Dial, DocFooter, go, ResultCard } from "./ui";
+import { CodeBlock, DocFooter, go, LookBar, ResultCard } from "./ui";
 
 // 보이는 글은 실제 파일에서 꺼낸다 — 스킬 고르기 표의 한 줄, lint 규칙의 실제 메시지
 const SKILL_LINES = SKILL.split("\n").filter((line) => line.startsWith("| 하고 싶은 것") || line.includes("켜면 바로 반영"));
 const LINT_MESSAGE = LINT.match(/color: "(.+?)"/)![1].replace("{{value}}", "#e11d48");
+
+// 두 길, 한 화면 — 팀원의 코드와 AI에게 한 부탁이 같은 화면 하나로 모인다 (제목을 그대로 그린 그림)
+function TwoPaths() {
+  return (
+    <figure className="two-paths">
+      <div className="path">
+        <small>팀원이 짤 때</small>
+        <pre>
+          {`$ npx shadcn@latest add \\
+    @lumen/switch
+<Label>
+  새 작업이 배정되면
+  <Switch defaultChecked />
+</Label>`}
+        </pre>
+      </div>
+      <div className="path">
+        <small>AI가 짤 때</small>
+        <div className="bubble">팀 알림 설정 화면 만들어 줘</div>
+        <ul>
+          <li>스킬에서 Switch 를 고름</li>
+          <li>레지스트리에서 추가</li>
+          <li>lint 통과</li>
+        </ul>
+      </div>
+      <svg className="path-join" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M25 0V16H75V0M50 16V36" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="path-result">
+        <span className="path-result__tag">같은 화면</span>
+        <ResultCard />
+      </div>
+      <figcaption>
+        <LookBar />
+        <p className="caption">색과 둥글기를 바꾸면 이 화면과 페이지 전체가 함께 바뀝니다.</p>
+      </figcaption>
+    </figure>
+  );
+}
 
 function Hero() {
   return (
@@ -42,19 +81,7 @@ function Hero() {
           </a>
         </div>
       </div>
-      <figure className="sheet">
-        <Anatomy scale={2} className="sheet__draw">
-          <Button>저장하기</Button>
-        </Anatomy>
-        <div className="sheet__controls">
-          <Dial />
-        </div>
-        <figcaption className="sheet__title">
-          <span>버튼 Button</span>
-          <span>축척 2:1</span>
-          <span>Lumen UI {VERSION}</span>
-        </figcaption>
-      </figure>
+      <TwoPaths />
     </section>
   );
 }
@@ -169,7 +196,7 @@ function AiFlow() {
         <li>
           <div className="step-text">
             <h3>팀원이 짠 것과 같은 화면</h3>
-            <p>같은 부품, 같은 치수입니다. 위에서 바퀴를 돌리면 이 카드도 함께 바뀝니다.</p>
+            <p>같은 부품, 같은 치수입니다. 맨 위에서 색상을 바꾸면 이 카드도 함께 바뀝니다.</p>
           </div>
           <div className="step-art step-art--live">
             <ResultCard />

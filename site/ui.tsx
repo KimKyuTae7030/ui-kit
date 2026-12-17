@@ -279,6 +279,40 @@ export function DocFooter() {
   );
 }
 
+// 첫 화면의 얇은 조절 막대 — 색상 막대 · 둥글기 − + · 미리 맞춘 디자인. 세 값을 모두 맞추는 다이얼은 디자인 · 테마에 있다
+export function LookBar() {
+  const { look, setLook } = usePrefs();
+  const set = (patch: Partial<Look>) => setLook({ ...look, ...patch, design: "mine" });
+  const radius = (step: number) => set({ radius: Math.max(0, Math.min(16, look.radius + step)) });
+  return (
+    <div className="look-bar">
+      <label className="look-bar__hue">
+        <span>색상</span>
+        <input
+          type="range"
+          className="hue-strip"
+          min={0}
+          max={359}
+          value={look.hue}
+          aria-valuetext={`${look.hue}도`}
+          onChange={(e) => set({ hue: Number(e.target.value) })}
+        />
+      </label>
+      <div className="look-bar__radius">
+        <span>둥글기</span>
+        <Button variant="outline" size="icon" aria-label="둥글기 줄이기" disabled={look.radius <= 0} onClick={() => radius(-2)}>
+          −
+        </Button>
+        <code>{look.radius}px</code>
+        <Button variant="outline" size="icon" aria-label="둥글기 늘리기" disabled={look.radius >= 16} onClick={() => radius(2)}>
+          +
+        </Button>
+      </div>
+      <DesignSwitch />
+    </div>
+  );
+}
+
 // “팀 알림 설정 화면 만들어 줘”의 결과 — 실제 키트 부품. 첫 화면과 시작하기가 같이 쓴다
 export function ResultCard() {
   return (

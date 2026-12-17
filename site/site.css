@@ -213,44 +213,165 @@ code,
   font-size: 13px;
 }
 
-/* 도면 한 장 — 격자 종이 위의 치수선, 아래에 다이얼, 맨 아래 표제란 */
-.sheet {
+/* 두 길, 한 화면 — 팀원의 코드와 AI에게 한 부탁이 같은 화면으로 모인다 */
+.two-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
   margin: 0;
-  overflow: hidden;
-  border: 1.5px solid var(--lm-fg);
-  border-radius: 6px;
+}
+.path {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--lm-primary);
+  border-radius: var(--lm-radius);
   background: var(--lm-surface);
 }
-.sheet__draw {
-  display: grid;
-  place-items: center;
-  height: 290px;
-  border-bottom: 1px solid var(--lm-border);
+.path small {
+  color: var(--lm-muted);
+  font-size: 12px;
+  font-weight: 700;
 }
-.sheet__draw,
-.stage--measure {
-  background-color: var(--lm-surface);
-  background-image:
-    linear-gradient(color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-position: -1px -1px;
+.path pre {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--site-ink-2);
+  font: 12.5px / 1.65 var(--lm-font-mono);
 }
-.sheet__controls {
-  padding: 20px 24px;
-}
-.sheet__title {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  border-top: 1.5px solid var(--lm-fg);
-  color: var(--lm-fg);
-  font: 600 11px / 1 var(--lm-font-mono);
-}
-.sheet__title span {
+.path .bubble {
+  margin: 0;
   padding: 9px 14px;
+  border-radius: 14px 14px 14px 4px;
+  font-size: 14px;
 }
-.sheet__title span + span {
-  border-left: 1.5px solid var(--lm-fg);
+.path ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--site-ink-2);
+  font-size: 13px;
+}
+.path li::before {
+  content: "✓";
+  margin-right: 8px;
+  color: var(--lm-primary);
+  font-weight: 700;
+}
+.path-join {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 36px;
+}
+.path-join path {
+  fill: none;
+  stroke: var(--lm-primary);
+  stroke-width: 1.5;
+}
+.path-result {
+  position: relative;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 380px);
+}
+.path-result .result-canvas {
+  max-width: none;
+  border: 1.5px solid var(--lm-primary);
+  box-shadow: none;
+}
+.path-result__tag {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  z-index: 1;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--lm-primary);
+  color: var(--lm-primary-fg);
+  font-size: 12px;
+  font-weight: 700;
+}
+.two-paths figcaption {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.look-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.look-bar__hue,
+.look-bar__radius {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.look-bar__radius .lm-btn {
+  width: 28px;
+  height: 28px;
+}
+.look-bar__radius code {
+  min-width: 36px;
+  padding: 0;
+  background: none;
+  color: var(--lm-muted);
+  font-size: 12px;
+  text-align: center;
+}
+/* 색상 막대 */
+.hue-strip {
+  width: 170px;
+  height: 14px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    oklch(0.72 0.17 0),
+    oklch(0.72 0.17 45),
+    oklch(0.72 0.17 90),
+    oklch(0.72 0.17 135),
+    oklch(0.72 0.17 180),
+    oklch(0.72 0.17 225),
+    oklch(0.72 0.17 270),
+    oklch(0.72 0.17 315),
+    oklch(0.72 0.17 360)
+  );
+  appearance: none;
+  cursor: pointer;
+}
+.hue-strip::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--lm-surface);
+  box-shadow: 0 0 0 3px var(--lm-primary), 0 2px 6px oklch(0 0 0 / 0.3);
+  appearance: none;
+}
+.hue-strip::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--lm-primary);
+  border-radius: 999px;
+  background: var(--lm-surface);
+}
+.hue-strip:focus-visible {
+  outline: none;
+}
+.hue-strip:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--lm-primary), 0 0 0 7px var(--lm-ring);
+}
+.hue-strip:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--lm-ring);
 }
 
 /* 치수선 — 실제 부품을 재서 그린 선과 값 (anatomy.tsx) */
@@ -299,16 +420,6 @@ code,
   gap: 14px;
   width: 100%;
 }
-.sheet__controls .dial {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
-  max-width: none;
-  --wheel-size: 132px;
-}
-.sheet__controls .dial__foot {
-  justify-content: flex-start;
-}
 .wheel {
   --wheel-size: 248px;
   position: relative;
@@ -318,9 +429,6 @@ code,
   cursor: grab;
   touch-action: none;
   user-select: none;
-}
-.sheet__controls .wheel {
-  --wheel-size: 132px;
 }
 .wheel:active {
   cursor: grabbing;
@@ -924,9 +1032,15 @@ h1 {
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
 }
-/* 치수 보기 — 선과 값이 들어갈 자리를 두고, 재는 부품만 남긴다 */
+/* 치수 보기 — 격자 종이 위에 선과 값이 들어갈 자리를 두고, 재는 부품만 남긴다 */
 .stage--measure {
   padding-block: 92px;
+  background-color: var(--lm-surface);
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
 }
 .stage--measure .anatomy__subject > * + * {
   visibility: hidden;
@@ -1921,15 +2035,25 @@ h1 {
   .hero h1 {
     font-size: 40px;
   }
-  .sheet__draw {
-    height: 250px;
-  }
-  .sheet__controls .dial {
+  .two-paths {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    gap: 10px;
   }
-  .sheet__controls .dial__foot {
-    justify-content: center;
+  /* 세로로 쌓이면 가지 모양 대신 짧은 세로 선 하나 */
+  .path-join {
+    display: none;
+  }
+  .path-result {
+    margin-top: 26px;
+  }
+  .path-result::before {
+    content: "";
+    position: absolute;
+    top: -36px;
+    left: 50%;
+    width: 1.5px;
+    height: 36px;
+    background: var(--lm-primary);
   }
   .showcase-stage {
     margin-bottom: 88px;
