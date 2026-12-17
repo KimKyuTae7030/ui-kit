@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "lumen",
-  "homepage": "https://kimkyutae7030.github.io/lumen-ui/",
+  "homepage": "https://kimkyutae7030.github.io/ui-kit/",
   "items": [
     {
       "name": "lumen-styles",

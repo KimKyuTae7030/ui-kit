@@ -2,7 +2,7 @@
 
 shadcn 레지스트리로 배포하는 작은 UI 키트 — 문서 사이트, 화면 비교 테스트, GitHub Pages 자동 배포까지.
 
-**데모** https://kimkyutae7030.github.io/lumen-ui/
+**데모** https://kimkyutae7030.github.io/ui-kit/
 
 > 회사에서 만든 사내 UI 키트의 구조를 개인 포트폴리오용으로 **처음부터 다시 구현**한 저장소입니다. 회사 코드 · 디자인 · 데이터는 들어 있지 않습니다. 실제 프로젝트 이야기는 ✏️ [Notion](https://notion.so)
 
@@ -30,7 +30,7 @@ flowchart LR
 `components.json` 에 한 번:
 
 ```json
-{ "registries": { "@lumen": "https://kimkyutae7030.github.io/lumen-ui/r/{name}.json" } }
+{ "registries": { "@lumen": "https://kimkyutae7030.github.io/ui-kit/r/{name}.json" } }
 ```
 
 ```bash
