@@ -1,13 +1,15 @@
+import RULES from "../ai/rules.md?raw";
+import SKILL from "../ai/SKILL.md?raw";
+
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import {
   CATEGORIES,
@@ -24,15 +26,29 @@ import {
   SECTIONS,
   SHOTS,
   TEXT_TOKENS,
-  VERSION,
 } from "./kit";
-import { CodeBlock, CopyButton, DesignPicker, go, Icon, InstallBox, PageHead, Section, Sub, usePrefs } from "./ui";
+import { Markdown } from "./md";
+import {
+  CodeBlock,
+  CopyButton,
+  DesignSwitch,
+  Dial,
+  go,
+  Icon,
+  lookOf,
+  PageHead,
+  Section,
+  Sub,
+  useLookProps,
+  usePrefs,
+} from "./ui";
 
 const section = (id: string) => SECTIONS.find((s) => s.id === id)!;
 const START = section("start");
 const FOUNDATIONS = section("foundations");
 const COMPONENTS_SECTION = section("components");
 const CHANGELOG = section("changelog");
+const STORY = section("story");
 
 /* ───────── 시작하기 ───────── */
 
@@ -41,41 +57,27 @@ export function Intro() {
     <>
       <PageHead section={START} title="소개">
         <p className="lead">
-          Lumen UI는 shadcn 레지스트리로 배포하는 UI 키트입니다. 필요한 것만 소스 파일로 추가하고, 새 판이 나오면 같은
-          명령으로 다시 추가합니다. 모양은 CSS 토큰이 정해서 디자인 · 테마를 값만 바꿔 갈아입힙니다.
+          Lumen UI는 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 shadcn 레지스트리로 소스
+          파일을 받고, AI는 Claude Code 스킬로 같은 규칙을 읽습니다. 누가 짜도 같은 화면이 나오게 하는 것이 목표입니다.
         </p>
       </PageHead>
-      <div className="stat-cards">
-        {[
-          [`v${VERSION}`, "지금 판", CHANGES[0].date],
-          [COMPONENTS.length, "컴포넌트", CATEGORIES.join(" · ")],
-          [Object.keys(DESIGNS).length, "디자인 · 두 테마", Object.values(DESIGNS).map((d) => d.label).join(" · ")],
-          [SHOTS, "화면 비교", "예시 × 디자인 × 테마"],
-        ].map(([n, label, sub]) => (
-          <Card key={label}>
-            <b>{n}</b>
-            <span>{label}</span>
-            <small>{sub}</small>
-          </Card>
-        ))}
-      </div>
-      <Section id="principles" title="원칙">
-        <div className="principles">
-          {[
-            ["모양의 원본은 CSS 한 파일", "컴포넌트는 lm-* 클래스만 붙입니다. 디자인을 바꾸는 것은 토큰 값을 바꾸는 것입니다."],
-            ["shadcn 과 같은 사용법", "props · API 는 shadcn 그대로 두고 모양만 입혔습니다. 기존 화면은 import 만 바꿉니다."],
-            ["레지스트리로 추가", "코드를 복사하지 않고 shadcn add 로 추가합니다. 스타일 · utils 가 함께 따라옵니다."],
-            ["보이는 코드 = 실제 예시", "코드 탭은 예시 파일 소스를 그대로 보입니다. 미리보기와 어긋날 수 없습니다."],
-          ].map(([title, text]) => (
-            <Card key={title}>
-              <span className="principle-dot" />
-              <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{text}</CardDescription>
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
+      <Section id="parts" title="세 부분">
+        <dl className="parts">
+          <dt>키트</dt>
+          <dd>
+            컴포넌트 {COMPONENTS.length}개와 토큰. props는 shadcn과 같고, 모양은 <code>lumen.css</code> 하나가 정합니다.
+            디자인은 바탕 값 세 개(색상 · 진하기 · 둥글기)로 바꿉니다.
+          </dd>
+          <dt>AI 안내</dt>
+          <dd>
+            Claude Code 스킬. 부품 찾기와 고르기, 추가 명령, 화면 규칙, 끝내기 전 확인을 적었습니다.{" "}
+            <a href="#/ai">AI로 시작</a>
+          </dd>
+          <dt>검사</dt>
+          <dd>
+            색 · 글자 크기를 토큰 밖에서 쓰면 lint가 막고, 모양이 달라지면 화면 비교({SHOTS}장)가 배포를 멈춥니다.
+          </dd>
+        </dl>
       </Section>
       <Section id="flow" title="만드는 흐름">
         <ol className="flow">
@@ -83,32 +85,81 @@ export function Intro() {
             <b>토큰 · 컴포넌트 CSS</b> <code>src/styles/lumen.css</code>
           </li>
           <li>
-            <b>컴포넌트</b> <code>src/components/ui/*.tsx</code> — shadcn props + 클래스
+            <b>컴포넌트</b> <code>src/components/ui/*.tsx</code> — shadcn props에 클래스만 붙임
           </li>
           <li>
             <b>레지스트리</b> <code>registry.json</code> → <code>shadcn build</code> → <code>/r/*.json</code>
           </li>
           <li>
-            <b>화면 비교</b> Playwright — 예시 × 디자인 × 테마 {SHOTS}장. 기준 그림은 CI 와 같은 도커 이미지에서
+            <b>AI 안내 · lint</b> <code>ai/*.md</code> · <code>lint/eslint.lumen.mjs</code> — 레지스트리 항목으로 함께 배포
           </li>
           <li>
-            <b>배포</b> GitHub Actions — 타입 검사 · 빌드 · 화면 비교를 통과하면 GitHub Pages
+            <b>검사 · 배포</b> 타입 검사, lint 규칙 테스트, 화면 비교를 통과하면 GitHub Pages
           </li>
         </ol>
       </Section>
-      <Section id="roles" title="역할마다 볼 곳">
-        <ul className="link-list">
+    </>
+  );
+}
+
+export function AiStart() {
+  return (
+    <>
+      <PageHead section={START} title="AI로 시작">
+        <p className="lead">
+          Claude Code가 이 키트를 알고 화면을 짜도록 스킬과 lint 규칙을 넣습니다. 팀원이 짜든 AI가 짜든 같은 규칙을
+          지킵니다.
+        </p>
+      </PageHead>
+      <Section id="before" title="먼저">
+        <p>
+          <a href="#/install">직접 시작</a>의 1단계(레지스트리 등록)를 합니다. AI도 같은 레지스트리에서 부품을 받습니다.
+        </p>
+      </Section>
+      <Section id="skill" title="1. 스킬 받기">
+        <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/ai-guide" />
+        <p>이 파일들이 들어옵니다.</p>
+        <ul className="md-list">
           <li>
-            <b>디자인</b> — <a href="#/design">디자인 · 테마</a> · <a href="#/tokens">토큰</a>
+            <code>.claude/skills/lumen-ui/SKILL.md</code> — 순서, 비슷한 것 중에서 고르기, 확인할 것
           </li>
           <li>
-            <b>개발</b> — <a href="#/install">직접 시작</a> · <a href="#/components">컴포넌트</a> ·{" "}
-            <a href="#/update">업데이트 · 문제 해결</a>
+            <code>.claude/skills/lumen-ui/rules.md</code> — <a href="#/rules">화면 규칙</a> 전체 (이 사이트와 같은 파일)
           </li>
           <li>
-            <b>소스</b> — <a href={REPO_URL}>GitHub 저장소</a> (React 19 · TypeScript · Vite · Playwright · GitHub Actions)
+            <code>.claude/skills/lumen-ui/components.md</code> — 컴포넌트 목록과 쓰임 (레지스트리에서 만듦)
+          </li>
+          <li>
+            <code>eslint.lumen.mjs</code> — lint 규칙 <code>lumen/no-raw-style</code>
           </li>
         </ul>
+      </Section>
+      <Section id="claude-md" title="2. CLAUDE.md 에 한 줄">
+        <CodeBlock label="CLAUDE.md" code="UI 는 .claude/skills/lumen-ui 스킬을 따른다." />
+      </Section>
+      <Section id="lint" title="3. lint 연결">
+        <CodeBlock
+          label="eslint.config.mjs"
+          code={`import lumen from "./eslint.lumen.mjs";\n\nexport default [\n  ...lumen,\n  // 프로젝트의 다른 설정\n];`}
+        />
+        <p>기존 화면이 걸리면 규칙을 끄지 말고, 지금 있는 오류를 기록해 두고 새 코드부터 지키게 합니다.</p>
+      </Section>
+      <Section id="mcp" title="4. 레지스트리 MCP (선택)">
+        <p>AI가 레지스트리를 직접 검색하고 예시를 읽게 합니다.</p>
+        <CodeBlock label="터미널" code="npx shadcn@latest mcp init --client claude" />
+      </Section>
+      <Section id="ask" title="이렇게 부탁하세요">
+        <ul className="md-list">
+          <li>“팀 알림 설정 화면 만들어 줘. 켜면 바로 반영되게.”</li>
+          <li>“이 목록이 비었을 때 화면을 키트 규칙대로 채워 줘.”</li>
+          <li>“이 화면을 키트 컴포넌트로 바꾸고 lint 까지 통과시켜 줘.”</li>
+        </ul>
+      </Section>
+      <Section id="skill-file" title="스킬 내용">
+        <p>AI가 읽는 SKILL.md 그대로입니다.</p>
+        <div className="md-frame">
+          <Markdown source={SKILL} />
+        </div>
       </Section>
     </>
   );
@@ -118,7 +169,7 @@ export function Install() {
   return (
     <>
       <PageHead section={START} title="직접 시작">
-        <p className="lead">shadcn 이 설정된 React 프로젝트라면 세 단계로 씁니다.</p>
+        <p className="lead">shadcn이 설정된 React 프로젝트라면 세 단계로 씁니다.</p>
       </PageHead>
       <Section id="registry" title="1. 레지스트리 등록">
         <p>
@@ -127,18 +178,18 @@ export function Install() {
         <CodeBlock label="components.json" code={JSON.stringify({ registries: { "@lumen": REGISTRY_URL } }, null, 2)} />
       </Section>
       <Section id="add" title="2. 컴포넌트 추가">
-        <p>스타일 · utils 가 함께 들어옵니다.</p>
+        <p>스타일과 utils가 함께 들어옵니다.</p>
         <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/button @lumen/card" />
       </Section>
       <Section id="css" title="3. 스타일 연결">
-        <p>처음 한 번, 전역 CSS 에 한 줄을 더합니다. 경로는 전역 CSS 위치 기준입니다.</p>
+        <p>처음 한 번, 전역 CSS에 한 줄을 더합니다. 경로는 전역 CSS 파일 위치 기준입니다.</p>
         <CodeBlock label="src/index.css" code={'@import "./styles/lumen.css";'} />
         <CodeBlock label="src/app/globals.css (Next.js)" code={'@import "../styles/lumen.css";'} />
       </Section>
-      <Section id="design" title="디자인 · 다크">
+      <Section id="design" title="디자인과 다크">
         <p>
-          html 에 <code>data-design</code> 과 <code>dark</code> 클래스를 둡니다. 자세한 것은{" "}
-          <a href="#/design">디자인 · 테마</a>.
+          html에 <code>data-design</code> 과 <code>dark</code> 클래스를 둡니다. 우리 팀 값은{" "}
+          <a href="#/design">디자인 · 테마</a>의 다이얼로 맞춰 복사합니다.
         </p>
         <CodeBlock label="index.html" code={'<html class="dark" data-design="warm">'} />
       </Section>
@@ -155,17 +206,18 @@ export function Update() {
       <Section id="update" title="업데이트">
         <p>
           <a href="#/changelog">변경 이력</a>의 ‘다시 추가’ 명령을 복사해 실행합니다. <code>--overwrite</code> 는 묻지 않고
-          덮어씁니다 — 프로젝트에서 고친 파일이면 먼저 git 으로 견주어 보세요.
+          덮어쓰니, 프로젝트에서 고친 파일이면 먼저 git으로 견주어 보세요.
         </p>
         <CodeBlock label="터미널" code="npx shadcn@latest add @lumen/lumen-styles --overwrite" />
       </Section>
       <Section id="troubleshooting" title="문제 해결">
         <div className="faq">
           {[
-            ["모양이 하나도 안 입혀져요", "전역 CSS 에 lumen.css @import 가 있는지 보세요. 경로는 전역 CSS 파일 위치 기준입니다."],
+            ["모양이 하나도 안 입혀져요", "전역 CSS에 lumen.css @import 가 있는지 보세요. 경로는 전역 CSS 파일 위치 기준입니다."],
             ["@/lib/utils 를 못 찾아요", "tsconfig 의 paths 에 \"@/*\": [\"./src/*\"] 가 있어야 합니다. shadcn init 이 만든 설정 그대로면 됩니다."],
             ["className 으로 준 Tailwind 유틸리티가 안 먹어요", "lumen.css 의 컴포넌트 규칙은 @layer components 안에 있어 유틸리티가 이깁니다. @import 가 Tailwind 보다 뒤에 있는지 보세요."],
-            ["다크 테마가 안 바뀌어요", "html 에 class=\"dark\" 가 붙는지 보세요. 시스템 설정을 따르려면 앱이 matchMedia 로 읽어 붙입니다."],
+            ["AI가 키트를 안 써요", "CLAUDE.md 에 스킬을 따르라는 한 줄이 있는지, .claude/skills/lumen-ui/SKILL.md 가 있는지 보세요."],
+            ["lint 가 기존 화면에서 많이 걸려요", "규칙을 끄지 말고 지금 있는 오류를 기록해 두세요. 새 코드부터 지키게 됩니다."],
           ].map(([q, a]) => (
             <details key={q}>
               <summary>{q}</summary>
@@ -182,25 +234,23 @@ export function Request() {
   return (
     <>
       <PageHead section={START} title="추가 요청">
-        <p className="lead">없는 컴포넌트 · 고칠 점은 GitHub 이슈로 남겨 주세요.</p>
+        <p className="lead">없는 컴포넌트나 고칠 점은 GitHub 이슈로 남겨 주세요.</p>
       </PageHead>
       <Section id="how" title="남기는 법">
         <ol className="flow">
           <li>
-            <b>무엇을</b> — 쓰고 싶은 화면 · 동작을 적습니다. 비슷한 컴포넌트가 있으면 함께.
+            <b>무엇을</b> 쓰고 싶은 화면이나 동작을 적습니다. 비슷한 컴포넌트가 있으면 함께 적습니다.
           </li>
           <li>
-            <b>왜</b> — 지금 있는 것으로 안 되는 까닭.
+            <b>왜</b> 지금 있는 것으로 안 되는 까닭을 적습니다.
           </li>
           <li>
-            <b>받으면</b> — 레지스트리 · 문서 예시 · 화면 비교까지 함께 더하고, 변경 이력에 적습니다.
+            <b>받으면</b> 레지스트리와 문서 예시, 화면 비교까지 함께 더하고 변경 이력에 적습니다.
           </li>
         </ol>
-        <div className="row">
-          <Button onClick={() => open(ISSUES_URL)}>
-            이슈 남기기 <Icon name="external" />
-          </Button>
-        </div>
+        <Button onClick={() => open(ISSUES_URL)}>
+          이슈 남기기 <Icon name="external" />
+        </Button>
       </Section>
     </>
   );
@@ -226,43 +276,51 @@ function DesignSample() {
 }
 
 export function DesignPage() {
-  const { setDesign } = usePrefs();
+  const { setLook } = usePrefs();
+  const look = useLookProps();
   return (
     <>
       <PageHead section={FOUNDATIONS} title="디자인 · 테마">
         <p className="lead">
-          디자인 {Object.keys(DESIGNS).length}종은 토큰 이름이 같고 값만 다릅니다. 컴포넌트 코드는 그대로 두고{" "}
-          <code>data-design</code> 하나로 바꿉니다.
+          디자인은 바탕 값 세 개(색상 · 진하기 · 둥글기)입니다. 나머지 색은 모두 이 셋에서 계산되니, 셋만 바꾸면 모든
+          컴포넌트가 따라옵니다.
         </p>
       </PageHead>
-      <Section id="designs" title="디자인">
+      <Section id="dial" title="다이얼로 맞추기">
+        <div className="dial-panel">
+          <Dial />
+          <div className="dial-preview" {...look}>
+            <DesignSample />
+          </div>
+        </div>
+        <p>맞춘 값을 복사해 lumen.css 다음에 두고, html에 data-design="mine" 을 붙이면 우리 팀 디자인이 됩니다.</p>
+      </Section>
+      <Section id="presets" title="미리 맞춘 디자인">
         <div className="design-cards">
           {(Object.keys(DESIGNS) as Design[]).map((id) => (
-            <Card key={id}>
+            <div key={id} className="design-card">
               <div data-design={id} className="design-preview">
                 <DesignSample />
               </div>
-              <CardHeader>
-                <CardTitle>
-                  {DESIGNS[id].label} {DESIGNS[id].note && <Badge variant="secondary">{DESIGNS[id].note}</Badge>}
-                </CardTitle>
-                <CardDescription>{DESIGNS[id].description}</CardDescription>
-              </CardHeader>
-              <Button variant="outline" size="sm" onClick={() => setDesign(id)}>
+              <b>{DESIGNS[id].label}</b>
+              <p>{DESIGNS[id].description}</p>
+              <code>
+                {DESIGNS[id].hue} · {DESIGNS[id].chroma} · {DESIGNS[id].radius}px
+              </code>
+              <Button variant="outline" size="sm" onClick={() => setLook(lookOf(id))}>
                 미리보기를 이 디자인으로
               </Button>
-            </Card>
+            </div>
           ))}
         </div>
         <p>
-          html 에 두면 앱 전체, 아무 요소에 두면 그 안만 바뀝니다 — 색 토큰을 <code>[data-design]</code> 마다 다시
+          html에 두면 앱 전체, 아무 요소에 두면 그 안만 바뀝니다. 색 토큰을 <code>[data-design]</code> 마다 다시
           계산하기 때문입니다. 이 사이트도 문서 틀은 그대로 두고 미리보기에만 디자인을 입힙니다.
         </p>
-        <CodeBlock label="index.html" code={'<html data-design="warm">'} />
       </Section>
       <Section id="theme" title="테마">
         <p>
-          html 에 <code>dark</code> 클래스를 두면 어두운 화면입니다. 디자인과 따로 고릅니다.
+          html에 <code>dark</code> 클래스를 두면 어두운 화면입니다. 디자인과 따로 고릅니다.
         </p>
         <CodeBlock label="index.html" code={'<html class="dark" data-design="mono">'} />
       </Section>
@@ -275,7 +333,6 @@ const SHAPES: [string, CSSProperties][] = [
   ["--lm-shadow", { boxShadow: "var(--lm-shadow)" }],
   ["--lm-shadow-lg", { boxShadow: "var(--lm-shadow-lg)" }],
 ];
-
 const ALL_TOKENS = [
   ...COLOR_TOKENS.map(([n, label]) => [n, label]),
   ...TEXT_TOKENS.map(([n, , use]) => [n, use]),
@@ -283,7 +340,8 @@ const ALL_TOKENS = [
 ];
 
 export function Tokens() {
-  const { design, dark } = usePrefs();
+  const { look, dark } = usePrefs();
+  const scoped = useLookProps();
   const ref = useRef<HTMLDivElement>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   // 고른 디자인 · 테마에서 토큰이 실제로 무슨 값인지 읽는다 — html 의 dark 클래스가 붙은 다음 프레임에
@@ -293,54 +351,49 @@ export function Tokens() {
       setValues(Object.fromEntries(ALL_TOKENS.map(([n]) => [n, style.getPropertyValue(n).trim()])));
     });
     return () => cancelAnimationFrame(id);
-  }, [design, dark]);
+  }, [look, dark]);
   return (
     <>
       <PageHead section={FOUNDATIONS} title="토큰">
         <p className="lead">
-          모든 컴포넌트는 토큰(<code>--lm-*</code>)만 씁니다. 디자인을 고르면 아래 견본과 토큰 표가 그 디자인의 값으로
-          바뀝니다.
+          모든 컴포넌트는 토큰(<code>--lm-*</code>)만 씁니다. 디자인을 고르면 아래 견본과 표가 그 디자인의 값으로
+          바뀝니다. 견본을 누르면 토큰 이름이 복사됩니다.
         </p>
-        <DesignPicker />
+        <DesignSwitch />
       </PageHead>
-      <div ref={ref} data-design={design}>
-        <Section id="glance" title="한눈에 보기">
-          <p>견본을 누르면 토큰 이름이 복사됩니다.</p>
-          <div className="glance">
-            <div className="glance-label">색</div>
-            <div className="swatches">
-              {COLOR_TOKENS.map(([name, label]) => (
-                <button key={name} className="swatch" onClick={() => navigator.clipboard.writeText(`var(${name})`)}>
-                  <span style={{ background: `var(${name})` }} />
-                  <b>{label}</b>
-                  <code>{name}</code>
-                </button>
-              ))}
-            </div>
-            <div className="glance-split">
-              <div>
-                <div className="glance-label">글자 단계</div>
-                <div className="type-scale">
-                  {TEXT_TOKENS.map(([name, size]) => (
-                    <div key={name}>
-                      <span style={{ fontSize: `var(${name})` }}>가나다 Aa</span>
-                      <code>{size}</code>
-                    </div>
-                  ))}
-                </div>
+      <div ref={ref} {...scoped} className="token-scope">
+        <Section id="color" title="색">
+          <div className="swatches">
+            {COLOR_TOKENS.map(([name, label]) => (
+              <button key={name} className="swatch" onClick={() => navigator.clipboard.writeText(`var(${name})`)}>
+                <span style={{ background: `var(${name})` }} />
+                <b>{label}</b>
+                <code>{name}</code>
+              </button>
+            ))}
+          </div>
+        </Section>
+        <Section id="type" title="글자 단계">
+          <div className="type-scale">
+            {TEXT_TOKENS.map(([name, size, use]) => (
+              <div key={name}>
+                <span style={{ fontSize: `var(${name})` }}>가나다 Aa</span>
+                <code>{name}</code>
+                <small>
+                  {size}, {use}
+                </small>
               </div>
-              <div>
-                <div className="glance-label">둥글기 · 그림자</div>
-                <div className="shapes">
-                  {SHAPES.map(([name, style]) => (
-                    <div key={name}>
-                      <span className="shape" style={style} />
-                      <code>{name}</code>
-                    </div>
-                  ))}
-                </div>
+            ))}
+          </div>
+        </Section>
+        <Section id="shape" title="둥글기와 그림자">
+          <div className="shapes">
+            {SHAPES.map(([name, style]) => (
+              <div key={name}>
+                <span className="shape" style={style} />
+                <code>{name}</code>
               </div>
-            </div>
+            ))}
           </div>
         </Section>
         <Section id="usage" title="코드에서 쓰기">
@@ -349,13 +402,13 @@ export function Tokens() {
             code={`.my-panel {\n  background: var(--lm-surface);\n  border: 1px solid var(--lm-border);\n  border-radius: var(--lm-radius);\n  color: var(--lm-fg);\n  font-size: var(--lm-text-md);\n}`}
           />
         </Section>
-        <Section id="table" title={`토큰 (${DESIGNS[design].label} · ${dark ? "어두운" : "밝은"})`}>
+        <Section id="table" title="지금 값">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>토큰</TableHead>
                 <TableHead>쓰임</TableHead>
-                <TableHead>지금 값</TableHead>
+                <TableHead>값</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -376,25 +429,29 @@ export function Tokens() {
   );
 }
 
+export function Rules() {
+  return (
+    <>
+      <PageHead section={FOUNDATIONS} title="화면 규칙">
+        <p className="lead">
+          사람과 AI가 같은 규칙으로 화면을 짭니다. 이 글은 AI 안내 스킬에 들어가는 <code>rules.md</code> 와 같은
+          파일입니다. <Badge variant="outline">lint</Badge> 가 붙은 규칙은 검사가 막습니다.
+        </p>
+      </PageHead>
+      <Markdown source={RULES.replace(/^# .+\n+.+\n/, "")} />
+    </>
+  );
+}
+
 /* ───────── 컴포넌트 ───────── */
 
 export function ComponentsIndex() {
-  const { design } = usePrefs();
+  const look = useLookProps();
   return (
     <>
-      <PageHead section={COMPONENTS_SECTION} title="컴포넌트" count={COMPONENTS.length}>
-        <p className="lead">모두 shadcn 과 같은 props 로 씁니다. 카드를 누르면 예시 · 코드 · Props 를 봅니다.</p>
-        <div className="chips">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category}
-              className="chip"
-              onClick={() => document.getElementById(`cat-${category}`)?.scrollIntoView({ behavior: "smooth" })}
-            >
-              {category} <span>{COMPONENTS.filter((c) => c.category === category).length}</span>
-            </button>
-          ))}
-        </div>
+      <PageHead section={COMPONENTS_SECTION} title={`컴포넌트 ${COMPONENTS.length}개`}>
+        <p className="lead">모두 shadcn과 같은 props로 씁니다. 카드를 누르면 예시와 코드, Props를 봅니다.</p>
+        <DesignSwitch />
       </PageHead>
       {CATEGORIES.map((category) => (
         <Section key={category} id={`cat-${category}`} title={category}>
@@ -403,7 +460,7 @@ export function ComponentsIndex() {
               const First = c.examples[0].Demo;
               return (
                 <a key={c.name} href={`#/c/${c.name}`} className="component-card">
-                  <div className="thumb" inert data-design={design}>
+                  <div className="thumb" inert {...look}>
                     <div className="thumb-inner">
                       <First />
                     </div>
@@ -425,29 +482,25 @@ export function ComponentsIndex() {
 }
 
 function Stage({ example, hero }: { example: Example; hero?: boolean }) {
-  const { design } = usePrefs();
+  const look = useLookProps();
   const Demo = example.Demo;
   return (
-    <div className={hero ? "stage stage--hero" : "stage"} data-design={design} data-example={hero ? undefined : example.id}>
+    <div className={hero ? "stage stage--hero" : "stage"} {...look} data-example={hero ? undefined : example.id}>
       <Demo />
     </div>
   );
 }
 
 function PreviewCode({ example, hero }: { example: Example; hero?: boolean }) {
+  const [view, setView] = useState("preview");
   return (
-    <Tabs defaultValue="preview" className="preview-code">
-      <TabsList aria-label={`${example.title} 미리보기 · 코드`}>
-        <TabsTrigger value="preview">미리보기</TabsTrigger>
-        <TabsTrigger value="code">코드</TabsTrigger>
-      </TabsList>
-      <TabsContent value="preview">
-        <Stage example={example} hero={hero} />
-      </TabsContent>
-      <TabsContent value="code">
-        <CodeBlock label="tsx" code={example.code} />
-      </TabsContent>
-    </Tabs>
+    <div className="preview-code">
+      <ToggleGroup type="single" value={view} onValueChange={setView} aria-label={`${example.title} 보기`}>
+        <ToggleGroupItem value="preview">미리보기</ToggleGroupItem>
+        <ToggleGroupItem value="code">코드</ToggleGroupItem>
+      </ToggleGroup>
+      {view === "preview" ? <Stage example={example} hero={hero} /> : <CodeBlock label="tsx" code={example.code} />}
+    </div>
   );
 }
 
@@ -460,17 +513,18 @@ export function ComponentPage({ name }: { name: string }) {
     <>
       <PageHead section={COMPONENTS_SECTION} crumb={doc.category} title={doc.title} en={doc.en}>
         <p className="lead">{doc.description}</p>
-        {changed && (
-          <a className="changed-pill" href="#/changelog">
-            <Icon name="sparkle" size={12} />
-            {changed.date} v{changed.version}에 바뀜 · 이미 추가했다면 다시 추가하면 반영돼요
-          </a>
-        )}
-        <DesignPicker note />
+        <div className="head-row">
+          <DesignSwitch />
+          {changed && (
+            <a className="changed" href="#/changelog">
+              {changed.version} 에서 바뀜
+            </a>
+          )}
+        </div>
       </PageHead>
 
       <PreviewCode example={doc.examples[0]} hero />
-      <InstallBox names={[doc.name]} />
+      <CodeBlock label="프로젝트에 추가" code={`npx shadcn@latest add @lumen/${doc.name}`} />
 
       <Section id="examples" title="예시">
         {doc.examples.map((example) => (
@@ -482,7 +536,7 @@ export function ComponentPage({ name }: { name: string }) {
       </Section>
 
       <Section id="props" title="Props">
-        <p>컴포넌트가 정한 props 입니다. 표에 없는 것은 ‘그 밖의 props’의 요소 속성으로 그대로 받습니다.</p>
+        <p>컴포넌트가 정한 props입니다. 표에 없는 것은 ‘그 밖의 props’의 요소 속성으로 그대로 받습니다.</p>
         {groups.map((group) => {
           const rows = doc.props.filter((p) => (p.component ?? doc.en) === group);
           const own = rows.filter((p) => !p.name.startsWith("..."));
@@ -506,7 +560,7 @@ export function ComponentPage({ name }: { name: string }) {
                           <code>{p.name}</code>
                         </TableCell>
                         <TableCell className="mono small">{p.type}</TableCell>
-                        <TableCell className="mono small">{p.default || "—"}</TableCell>
+                        <TableCell className="mono small">{p.default || "없음"}</TableCell>
                         <TableCell>{p.description}</TableCell>
                       </TableRow>
                     ))}
@@ -515,7 +569,7 @@ export function ComponentPage({ name }: { name: string }) {
               )}
               {rest && (
                 <p className="rest-props">
-                  그 밖의 props: <code>{rest.type}</code> — {rest.description}
+                  그 밖의 props: <code>{rest.type}</code>. {rest.description}
                 </p>
               )}
             </Sub>
@@ -531,34 +585,28 @@ export function ComponentPage({ name }: { name: string }) {
 export function Changelog() {
   return (
     <>
-      <PageHead section={CHANGELOG} title="UI kit 변경">
+      <PageHead section={CHANGELOG} title="변경 이력">
         <p className="lead">
           프로젝트에 영향이 있는 변경입니다. ‘다시 추가’에 적힌 항목을 <code>--overwrite</code> 로 다시 추가하면
-          반영됩니다. 프로젝트를 새 판으로 올리는 법은 <a href="#/update">업데이트 · 문제 해결</a>에 있습니다.
+          반영됩니다. 올리는 법은 <a href="#/update">업데이트 · 문제 해결</a>에 있습니다.
         </p>
       </PageHead>
       <div className="timeline">
         {CHANGES.map((change) => (
           <section key={change.version} className="timeline-entry">
-            <h2 id={`v${change.version.replaceAll(".", "-")}`}>{change.date}</h2>
-            <div className="timeline-meta">
-              <span className="muted">키트 판</span>
-              <Badge variant="secondary" className="mono">
-                v{change.version}
-              </Badge>
-            </div>
+            <h2 id={`v${change.version.replaceAll(".", "-")}`}>
+              {change.version} <small>{change.date}</small>
+            </h2>
             <ul>
               {change.items.map((item) => (
                 <li key={item.text}>
                   {item.breaking && <Badge variant="destructive">기존 화면이 바뀜</Badge>} {item.text}
                   {item.readd && (
                     <div className="readd">
-                      <span className="muted">다시 추가</span>
-                      {item.readd.map((name) => (
-                        <a key={name} href={name === "lumen-styles" ? "#/tokens" : `#/c/${name}`}>
-                          <Badge variant="outline" className="mono">
-                            @lumen/{name}
-                          </Badge>
+                      <span>다시 추가</span>
+                      {item.readd.map((n) => (
+                        <a key={n} href={n === "lumen-styles" ? "#/tokens" : n === "ai-guide" || n === "eslint" ? "#/ai" : `#/c/${n}`}>
+                          <code>@lumen/{n}</code>
                         </a>
                       ))}
                       <CopyButton
@@ -573,6 +621,68 @@ export function Changelog() {
           </section>
         ))}
       </div>
+    </>
+  );
+}
+
+/* ───────── 만든 과정 — 처음 보는 분 · 채용 담당자를 위한 한 장 ───────── */
+
+export function Story() {
+  return (
+    <>
+      <PageHead section={STORY} title="만든 과정">
+        <p className="lead">
+          회사에서 여러 제품이 같은 화면 부품을 쓰도록 만든 UI 키트를, 구조는 그대로 두고 공개용으로 처음부터 다시
+          만들었습니다. 회사 코드와 디자인은 들어 있지 않습니다.
+        </p>
+      </PageHead>
+      <Section id="problem" title="풀려던 문제">
+        <ul className="md-list">
+          <li>제품마다 같은 부품을 따로 만들어 모양과 동작이 조금씩 달랐습니다.</li>
+          <li>AI로 화면을 짜는 일이 늘었지만, AI는 팀의 부품과 규칙을 몰라 임의의 색과 크기를 썼습니다.</li>
+          <li>디자인을 바꾸면 무엇이 깨졌는지 사람이 눈으로 찾아야 했습니다.</li>
+        </ul>
+      </Section>
+      <Section id="approach" title="한 일">
+        <dl className="parts">
+          <dt>한 저장소에서 배포</dt>
+          <dd>컴포넌트 · 토큰 · 화면 규칙 · AI 안내 · lint 규칙을 모두 shadcn 레지스트리 항목으로 배포합니다. 받는 쪽은 명령 한 줄입니다.</dd>
+          <dt>디자인은 값 세 개</dt>
+          <dd>색 토큰을 색상 · 진하기 · 둥글기 세 값에서 계산합니다. 디자인 교체는 값 교체이고, 화면 일부에만 입힐 수도 있습니다.</dd>
+          <dt>AI와 사람이 같은 규칙</dt>
+          <dd>화면 규칙은 한 파일(rules.md)이고, 그 파일이 AI 스킬과 이 사이트에 그대로 들어갑니다.</dd>
+          <dt>규칙은 검사로</dt>
+          <dd>토큰 밖의 색 · 글자 크기는 lint 규칙이 막습니다. 규칙 자체도 테스트가 있습니다.</dd>
+          <dt>모양이 바뀌면 멈춤</dt>
+          <dd>모든 예시를 디자인 {Object.keys(DESIGNS).length}종 × 테마 2로 찍어 견주고({SHOTS}장), 달라지면 배포하지 않습니다.</dd>
+        </dl>
+      </Section>
+      <Section id="decisions" title="고민한 것">
+        <ul className="md-list">
+          <li>
+            <b>브라우저 기본 요소 위에 짓기.</b> 대화상자는 dialog, 접기는 details, 라디오 · 슬라이더는 input 입니다.
+            키보드 · 포커스 · 폼 동작을 다시 만들지 않아 코드가 작고 접근성이 기본으로 따라옵니다.
+          </li>
+          <li>
+            <b>보이는 코드가 곧 실제 예시.</b> 문서의 코드 탭은 예시 파일 소스를 그대로 읽습니다. 문서와 코드가 어긋날 수
+            없습니다.
+          </li>
+          <li>
+            <b>기준 그림은 CI와 같은 환경에서.</b> 글꼴 · 운영체제 차이로 화면 비교가 흔들리지 않게 도커 이미지에서
+            만듭니다.
+          </li>
+          <li>
+            <b>lint는 범위를 좁게.</b> 처음엔 너비 값까지 막아 테스트에서 걸렸습니다. 색 · 글자 크기 · 둥글기만 막도록
+            좁혔고, 이 저장소에 걸자 예시 코드 한 곳을 바로 잡아냈습니다.
+          </li>
+        </ul>
+      </Section>
+      <Section id="stack" title="기술">
+        <p>React 19 · TypeScript · Vite · shadcn registry · ESLint(직접 만든 규칙) · Playwright · GitHub Actions · GitHub Pages</p>
+        <p>
+          소스와 커밋 기록은 <a href={REPO_URL}>GitHub</a>에 있습니다.
+        </p>
+      </Section>
     </>
   );
 }

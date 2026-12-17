@@ -3,3 +3,5 @@ dist
 test-results
 playwright-report
 .pnpm-store
+public/llms.txt
+ai/components.md

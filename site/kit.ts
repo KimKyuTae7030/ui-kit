@@ -28,16 +28,20 @@ export type Change = { version: string; date: string; items: { text: string; rea
 const demos = import.meta.glob<Record<string, unknown>>("./demos/*.tsx", { eager: true });
 const sources = import.meta.glob<string>("./demos/*.tsx", { eager: true, query: "?raw", import: "default" });
 
-// 예시 하나의 코드 = 쓰는 import + 파일 위쪽 상수 + 그 함수 (props 표 · 다른 예시는 뺀다)
+// 예시 하나의 코드 = 쓰는 import + 파일 위쪽 상수 + 그 함수 (props 표 · 다른 예시는 뺀다). 여러 줄 import 도 한 줄로
+const IMPORT = /^import \{([\s\S]+?)\} from (".+?");$/gm;
 function exampleCode(source: string, fn: string) {
   const body = source.replace(/export const props = \[[\s\S]*?\n\];\n+/, "");
   const head = body.slice(0, body.indexOf("/** "));
-  const consts = head.replace(/^import .*\n/gm, "").trim();
+  const consts = head.replace(IMPORT, "").trim();
   const func = body.match(new RegExp(`export function ${fn}\\(\\) \\{[\\s\\S]*?\\n\\}`))![0];
   const used = consts + func;
-  const imports = (head.match(/^import .*$/gm) ?? []).flatMap((line) => {
-    const names = line.match(/\{ (.+) \}/)![1].split(", ").filter((n) => new RegExp(`\\b${n}\\b`).test(used));
-    return names.length ? [line.replace(/\{ .+ \}/, `{ ${names.join(", ")} }`)] : [];
+  const imports = [...head.matchAll(IMPORT)].flatMap(([, names, from]) => {
+    const kept = names
+      .split(",")
+      .map((n) => n.trim())
+      .filter((n) => n && new RegExp(`\\b${n}\\b`).test(used));
+    return kept.length ? [`import { ${kept.join(", ")} } from ${from};`] : [];
   });
   return [imports.join("\n"), consts, func].filter(Boolean).join("\n\n");
 }
@@ -71,10 +75,11 @@ export const CATEGORIES = [...new Set(COMPONENTS.map((c) => c.category))];
 export const CHANGES = changes as Change[];
 export const VERSION = CHANGES[0].version;
 
+// 디자인 = 바탕 값 세 개. lumen.css 의 [data-design] 과 같은 값 — 다이얼의 미리 맞춘 값이기도 하다
 export const DESIGNS = {
-  lumen: { label: "Lumen", note: "기본", description: "청록 강조 · 8px 둥글기. 차분한 업무 화면." },
-  warm: { label: "Warm", note: "", description: "호박색 강조 · 4px 둥글기. 따뜻하고 단단한 느낌." },
-  mono: { label: "Mono", note: "", description: "무채색 · 2px 둥글기. 내용이 앞에 서는 화면." },
+  lumen: { label: "Lumen", hue: 172, chroma: 0.12, radius: 8, description: "청록 강조와 8px 둥글기. 차분한 업무 화면." },
+  warm: { label: "Warm", hue: 48, chroma: 0.16, radius: 4, description: "호박색 강조와 4px 둥글기. 단단하고 따뜻한 느낌." },
+  mono: { label: "Mono", hue: 260, chroma: 0, radius: 2, description: "무채색과 2px 둥글기. 내용이 앞에 서는 화면." },
 } as const;
 export type Design = keyof typeof DESIGNS;
 
@@ -104,45 +109,39 @@ export const INSTALL = "npx shadcn@latest add @lumen/button";
 export const REGISTRY_URL = new URL("r/", location.href.split(/[?#]/)[0]).href + "{name}.json"; // URL() 은 { } 를 인코딩한다
 export const REPO_URL = "https://github.com/KimKyuTae7030/ui-kit";
 
-export type Page = { path: string; title: string; group?: string; note?: string };
-export type Section = { id: string; label: string; icon: IconName; pages: Page[] };
-export type IconName = "rocket" | "palette" | "grid" | "history";
+export type Page = { path: string; title: string; group?: string };
+export type Section = { id: string; label: string; pages: Page[] };
 export const SECTIONS: Section[] = [
   {
     id: "start",
     label: "시작하기",
-    icon: "rocket",
     pages: [
-      { path: "intro", title: "소개", note: "원칙 · 만드는 흐름" },
-      { path: "install", title: "직접 시작", note: "레지스트리 · 추가 명령" },
-      { path: "update", title: "업데이트 · 문제 해결", note: "다시 추가 · 막힐 때" },
-      { path: "request", title: "추가 요청", note: "없는 부품 · 고칠 점" },
+      { path: "intro", title: "소개" },
+      { path: "ai", title: "AI로 시작" },
+      { path: "install", title: "직접 시작" },
+      { path: "update", title: "업데이트 · 문제 해결" },
+      { path: "request", title: "추가 요청" },
     ],
   },
   {
     id: "foundations",
     label: "기초",
-    icon: "palette",
     pages: [
-      { path: "design", title: "디자인 · 테마", note: "3종 · 밝은/어두운" },
-      { path: "tokens", title: "토큰", note: "색 · 글자 · 둥글기" },
+      { path: "design", title: "디자인 · 테마" },
+      { path: "tokens", title: "토큰" },
+      { path: "rules", title: "화면 규칙" },
     ],
   },
   {
     id: "components",
     label: "컴포넌트",
-    icon: "grid",
     pages: [
       { path: "components", title: "전체 보기" },
       ...COMPONENTS.map((c) => ({ path: `c/${c.name}`, title: c.title, group: c.category })),
     ],
   },
-  {
-    id: "changelog",
-    label: "변경 이력",
-    icon: "history",
-    pages: [{ path: "changelog", title: "UI kit 변경", note: "다시 받을 명령" }],
-  },
+  { id: "changelog", label: "변경 이력", pages: [{ path: "changelog", title: "변경 이력" }] },
+  { id: "story", label: "만든 과정", pages: [{ path: "story", title: "만든 과정" }] },
 ];
 
 export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === path));
@@ -166,23 +165,6 @@ export const SEARCH: SearchItem[] = [
 
 // 이 컴포넌트가 마지막으로 바뀐 변경 이력 (다시 추가에 이름이 있는 가장 새 판)
 export const lastChange = (name: string) => CHANGES.find((c) => c.items.some((i) => i.readd?.includes(name)));
-
-// 말로 찾기 — 낱말이 이름에 있으면 2점, 설명에 있으면 1점. 높은 것부터
-export function findComponents(text: string) {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  return COMPONENTS.map((c) => {
-    const name = `${c.title} ${c.en} ${c.name}`.toLowerCase();
-    const description = c.description.toLowerCase();
-    const score = words.reduce((n, w) => n + (name.includes(w) ? 2 : 0) + (description.includes(w) ? 1 : 0), 0);
-    return { c, score };
-  })
-    .filter((r) => r.score)
-    .sort((a, b) => b.score - a.score)
-    .filter((r, _, [best]) => r.score * 2 > best.score) // 1등의 절반 이하는 '비슷한 것'으로 보이지 않는다
-    .slice(0, 3)
-    .map((r) => r.c);
-}
 
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 export const SHOTS = (COMPONENTS.reduce((n, c) => n + c.examples.length, 0) + 1) * Object.keys(DESIGNS).length * 2; // tests/visual.spec.ts 와 같은 셈

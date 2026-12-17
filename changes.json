@@ -1,5 +1,39 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-17",
+    "items": [
+      {
+        "text": "AI 안내를 레지스트리로 배포합니다. Claude Code 스킬(SKILL.md, rules.md, components.md)과 lint 규칙(lumen/no-raw-style)이 함께 들어옵니다.",
+        "readd": [
+          "ai-guide",
+          "eslint"
+        ]
+      },
+      {
+        "text": "컴포넌트 7개를 더했습니다. 라디오, 슬라이더, 토글 그룹, 빈 상태, 접기, 대화상자, 툴팁이고 모두 브라우저 기본 요소 위에 지었습니다.",
+        "readd": [
+          "radio-group",
+          "slider",
+          "toggle-group",
+          "empty",
+          "accordion",
+          "dialog",
+          "tooltip"
+        ]
+      },
+      {
+        "text": "기본 글꼴을 Pretendard Variable 로 두고, 고정폭 글꼴 토큰에서 한글은 본문 글꼴로 보이게 했습니다.",
+        "readd": [
+          "lumen-styles"
+        ]
+      },
+      {
+        "text": "문서 사이트를 새로 디자인했습니다. 토큰 다이얼, AI로 시작, 화면 규칙, 만든 과정 페이지가 생겼습니다."
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-17",
     "items": [

@@ -8,7 +8,7 @@ export const props = [
 /** 가로 · 세로 — 가로는 구획 사이, 세로는 한 줄 안의 항목 사이에 씁니다. */
 export function Orientation() {
   return (
-    <div style={{ width: 280, fontSize: 14 }}>
+    <div style={{ width: 280, fontSize: "var(--lm-text-md)" }}>
       <div style={{ fontWeight: 600 }}>Lumen UI</div>
       <div style={{ opacity: 0.7 }}>shadcn 레지스트리로 배포하는 UI 키트</div>
       <Separator style={{ margin: "12px 0" }} />

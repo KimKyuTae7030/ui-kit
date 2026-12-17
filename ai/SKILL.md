@@ -1,0 +1,48 @@
+---
+name: lumen-ui
+description: Lumen UI 키트로 화면을 만들거나 고칠 때 쓴다. 컴포넌트를 찾고 고르는 법, 추가 명령, 지켜야 할 화면 규칙, 끝내기 전에 확인할 것.
+---
+
+# Lumen UI 로 화면 짜기
+
+이 프로젝트의 화면은 Lumen UI 키트로 만듭니다. 새로 그리기 전에 키트에서 찾고, `rules.md` 의 화면 규칙을 지킵니다. 팀원도 같은 규칙을 봅니다.
+
+## 순서
+
+1. **나누기** — 만들 화면을 부품 단위로 적습니다. 예: 카드 하나, 이름표와 스위치 세 줄, 저장 버튼.
+2. **찾기** — `components.md` 에서 쓰임으로 찾습니다. 레지스트리에서 바로 찾을 때는 `npx shadcn@latest search @lumen -q "스위치"`.
+3. **예시 보기** — 쓰기 전에 예시 코드를 봅니다. `npx shadcn@latest view @lumen/switch`, 또는 문서 사이트 컴포넌트 페이지의 코드 탭.
+4. **추가** — 프로젝트에 없는 것만 추가합니다. 스타일과 utils 는 함께 들어옵니다. `npx shadcn@latest add @lumen/card @lumen/switch @lumen/label`
+5. **짜기** — `rules.md` 를 지킵니다. 색과 글자 크기는 토큰, 강조 버튼은 한 영역에 하나, 입력 칸에는 Label.
+6. **확인** — 바꾼 파일에 `npx eslint <파일>` 을 돌려 lumen 규칙 오류가 없어야 끝입니다. 밝은 테마와 어두운 테마를 한 번씩 봅니다.
+
+## 비슷한 것 중에서 고르기
+
+| 하고 싶은 것 | 쓸 것 | 쓰지 않을 것 |
+|---|---|---|
+| 켜면 바로 반영되는 설정 | Switch | Checkbox |
+| 저장해야 반영되는 선택, 여러 개 고르기 | Checkbox | Switch |
+| 2~4개 중 하나 (폼) | RadioGroup | NativeSelect |
+| 2~4개 중 하나 (보기 전환) | ToggleGroup | Tabs |
+| 다섯 개가 넘는 것 중 하나 | NativeSelect | RadioGroup |
+| 되돌릴 수 없는 동작 확인 | Dialog 와 destructive Button | 브라우저 confirm() |
+| 화면에 남겨 둘 알림 | Alert | — |
+| 같은 자리에서 내용 바꿔 보기 | Tabs | 버튼 여러 개 |
+| 긴 내용 접어 두기 | Accordion | — |
+| 아이콘 버튼 설명 | Tooltip 과 aria-label | title 속성만 |
+| 비어 있는 목록 | Empty | 빈 칸 그대로 |
+| 값 범위 고르기 | Slider | 숫자 입력 칸만 |
+
+## lint 가 막는 것
+
+`eslint.lumen.mjs` 의 `lumen/no-raw-style` 규칙입니다.
+
+- style 에 색 값을 직접 쓰기 (`#e11d48`, `rgb(…)`, `oklch(…)`) → `var(--lm-danger)` 같은 토큰
+- style 의 `fontSize` 에 숫자나 px → `var(--lm-text-md)` 같은 단계
+- Tailwind 임의 값 (`bg-[#e11d48]`, `text-[13px]`) → 토큰
+
+## 파일
+
+- `rules.md` — 화면 규칙 전체
+- `components.md` — 컴포넌트 목록과 쓰임 (레지스트리에서 만듭니다)
+- 프로젝트 맨 위 `eslint.lumen.mjs` — lint 규칙

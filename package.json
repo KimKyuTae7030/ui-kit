@@ -5,9 +5,9 @@
   "packageManager": "pnpm@10.17.1",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && shadcn build --output dist/r && node scripts/llms.mjs",
+    "build": "node scripts/gen-docs.mjs && vite build && shadcn build --output dist/r",
     "preview": "vite preview --port 4173 --strictPort",
-    "check": "tsc",
+    "check": "node scripts/gen-docs.mjs && tsc && node lint/eslint.lumen.test.mjs && eslint .",
     "test:visual": "playwright test",
     "test:visual:update": "docker run --rm -v \"$PWD\":/work -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.63.0-noble sh -c 'npm i -g pnpm@10.17.1 >/dev/null && pnpm install --frozen-lockfile && pnpm build && pnpm exec playwright test --update-snapshots'"
   },
@@ -17,11 +17,14 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "clsx": "2.1.1",
+    "eslint": "9.39.5",
+    "pretendard": "1.3.9",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "shadcn": "4.22.1",
     "tailwind-merge": "3.5.0",
     "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
     "vite": "8.3.1"
   }
 }

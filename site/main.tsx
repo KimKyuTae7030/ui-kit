@@ -1,3 +1,4 @@
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../src/styles/lumen.css";
 import "./site.css";
 
@@ -9,6 +10,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { COMPONENTS, type Design, DESIGNS, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
 import { Home } from "./home";
 import {
+  AiStart,
   Changelog,
   ComponentPage,
   ComponentsIndex,
@@ -17,10 +19,12 @@ import {
   Intro,
   NotFound,
   Request,
+  Rules,
+  Story,
   Tokens,
   Update,
 } from "./pages";
-import { CopyButton, DocFooter, go, Icon, Prefs, ThemeToggle, Tile } from "./ui";
+import { CopyButton, DocFooter, go, Icon, type Look, lookOf, Prefs, ThemeToggle } from "./ui";
 
 // ?design=warm&theme=dark 로 열 수 있다 — 화면 비교 테스트 · 링크 공유
 const query = new URLSearchParams(location.search);
@@ -29,13 +33,16 @@ const readPath = () => location.hash.replace(/^#\/?/, "");
 
 const PAGES: Record<string, ComponentType> = {
   intro: Intro,
+  ai: AiStart,
   install: Install,
   update: Update,
   request: Request,
   design: DesignPage,
   tokens: Tokens,
+  rules: Rules,
   components: ComponentsIndex,
   changelog: Changelog,
+  story: Story,
 };
 
 function Page({ path }: { path: string }) {
@@ -49,9 +56,8 @@ function Sidebar({ path }: { path: string }) {
   if (!section) return <aside className="sidebar" />;
   let group: string | undefined;
   return (
-    <aside className="sidebar" data-tone={section.id}>
+    <aside className="sidebar">
       <div className="sidebar-title">
-        <Tile section={section} />
         {section.label}
         {section.id === "components" && <span className="mono muted">{COMPONENTS.length}</span>}
       </div>
@@ -116,7 +122,8 @@ function Toc({ path }: { path: string }) {
   const [markdown, setMarkdown] = useState("");
   useEffect(() => {
     const article = document.querySelector<HTMLElement>(".article")!;
-    const headings = [...article.querySelectorAll<HTMLElement>("h2[id], h3[id]")];
+    // 미리보기 안(대화상자 제목 등)의 제목은 목차에 넣지 않는다
+    const headings = [...article.querySelectorAll<HTMLElement>("h2[id], h3[id]")].filter((h) => !h.closest(".stage, dialog"));
     setItems(headings.map((h) => ({ id: h.id, text: h.textContent ?? "", level: h.tagName === "H3" ? 3 : 2 })));
     setMarkdown(toMarkdown(article, path));
     const onScroll = () => setActive(headings.filter((h) => h.getBoundingClientRect().top < 120).at(-1)?.id ?? "");
@@ -226,9 +233,16 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 function App() {
   const [path, setPath] = useState(readPath);
-  const [design, setDesign] = useState<Design>(() => {
+  const [look, setLook] = useState<Look>(() => {
     const value = saved("design");
-    return value && value in DESIGNS ? (value as Design) : "lumen";
+    if (value && value in DESIGNS) return lookOf(value as Design);
+    try {
+      const mine = JSON.parse(localStorage.getItem("lumen-look") ?? "");
+      if (mine.design === "mine") return mine;
+    } catch {
+      // 저장된 내 값이 없거나 깨졌으면 기본
+    }
+    return lookOf("lumen");
   });
   const [dark, setDark] = useState(() => saved("theme") === "dark");
   const [searching, setSearching] = useState(false);
@@ -255,19 +269,20 @@ function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("lumen-design", design);
+    localStorage.setItem("lumen-design", look.design === "mine" ? "" : look.design);
+    localStorage.setItem("lumen-look", JSON.stringify(look));
     localStorage.setItem("lumen-theme", dark ? "dark" : "light");
-  }, [design, dark]);
+  }, [look, dark]);
 
   const section = sectionOf(path);
 
   return (
-    <Prefs.Provider value={{ design, setDesign, dark, setDark, openSearch: () => setSearching(true) }}>
+    <Prefs.Provider value={{ look, setLook, dark, setDark, openSearch: () => setSearching(true) }}>
       <header className="site-header">
         <a className="brand" href="#/">
           <span className="brand-mark" />
           Lumen UI
-          <span className="version">v{VERSION}</span>
+          <span className="version">{VERSION}</span>
         </a>
         <nav className="site-nav">
           {SECTIONS.map((s) => (
@@ -291,7 +306,7 @@ function App() {
       ) : (
         <div className="docs">
           <Sidebar path={path} />
-          <main className="article" key={path} data-tone={section?.id}>
+          <main className="article" key={path}>
             <Page path={path} />
             <DocFooter />
           </main>
