@@ -185,21 +185,23 @@ export function Dial() {
   return (
     <div className="dial">
       <HueWheel />
-      <div className="dial__rows">
-        <label className="dial__row">
-          <span>진하기</span>
-          <Slider min={0} max={20} value={[Math.round(look.chroma * 100)]} onValueChange={([c]) => set({ chroma: c / 100 })} />
-          <code>{look.chroma.toFixed(2)}</code>
-        </label>
-        <label className="dial__row">
-          <span>둥글기</span>
-          <Slider min={0} max={16} value={[look.radius]} onValueChange={([radius]) => set({ radius })} />
-          <code>{look.radius}px</code>
-        </label>
-      </div>
-      <div className="dial__foot">
-        <DesignSwitch />
-        <CopyButton text={css} label="CSS로 복사" />
+      <div className="dial__side">
+        <div className="dial__rows">
+          <label className="dial__row">
+            <span>진하기</span>
+            <Slider min={0} max={20} value={[Math.round(look.chroma * 100)]} onValueChange={([c]) => set({ chroma: c / 100 })} />
+            <code>{look.chroma.toFixed(2)}</code>
+          </label>
+          <label className="dial__row">
+            <span>둥글기</span>
+            <Slider min={0} max={16} value={[look.radius]} onValueChange={([radius]) => set({ radius })} />
+            <code>{look.radius}px</code>
+          </label>
+        </div>
+        <div className="dial__foot">
+          <DesignSwitch />
+          <CopyButton text={css} label="CSS로 복사" />
+        </div>
       </div>
     </div>
   );

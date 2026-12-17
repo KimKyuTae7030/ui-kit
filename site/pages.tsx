@@ -27,6 +27,7 @@ import {
   SHOTS,
   TEXT_TOKENS,
 } from "./kit";
+import { Anatomy } from "./anatomy";
 import { Markdown } from "./md";
 import {
   CodeBlock,
@@ -488,13 +489,22 @@ function Stage({ example, hero }: { example: Example; hero?: boolean }) {
 
 function PreviewCode({ example, hero }: { example: Example; hero?: boolean }) {
   const [view, setView] = useState("preview");
+  const Demo = example.Demo;
   return (
     <div className="preview-code">
       <ToggleGroup type="single" value={view} onValueChange={setView} aria-label={`${example.title} 보기`}>
         <ToggleGroupItem value="preview">미리보기</ToggleGroupItem>
+        {hero && <ToggleGroupItem value="measure">치수</ToggleGroupItem>}
         <ToggleGroupItem value="code">코드</ToggleGroupItem>
       </ToggleGroup>
-      {view === "preview" ? <Stage example={example} hero={hero} /> : <CodeBlock label="tsx" code={example.code} />}
+      {view === "preview" && <Stage example={example} hero={hero} />}
+      {view === "measure" && (
+        // 화면에 있는 첫 부품을 실제로 재서 그린다
+        <Anatomy className="stage stage--hero stage--measure">
+          <Demo />
+        </Anatomy>
+      )}
+      {view === "code" && <CodeBlock label="tsx" code={example.code} />}
     </div>
   );
 }
@@ -657,6 +667,10 @@ export function Story() {
           <li>
             <b>브라우저 기본 요소 위에 짓기.</b> 대화상자는 dialog, 접기는 details, 라디오 · 슬라이더는 input 입니다.
             키보드 · 포커스 · 폼 동작을 다시 만들지 않아 코드가 작고 접근성이 기본으로 따라옵니다.
+          </li>
+          <li>
+            <b>치수선은 그리지 않고 잰다.</b> 첫 화면의 도면과 컴포넌트 페이지의 ‘치수’ 보기는 화면에 있는 실제 부품의
+            크기와 계산된 스타일을 읽어 그립니다. 색은 토큰마다 실제 색을 계산해 견주어 어느 토큰인지 찾습니다.
           </li>
           <li>
             <b>보이는 코드가 곧 실제 예시.</b> 문서의 코드 탭은 예시 파일 소스를 그대로 읽습니다. 문서와 코드가 어긋날 수

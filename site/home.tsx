@@ -1,13 +1,16 @@
-// 첫 화면 — 한 문장과 빛 다이얼(이 사이트의 주인공) · 쇼케이스 · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
+// 첫 화면 — 한 문장과 도면 한 장(실제 버튼을 잰 치수선 + 다이얼) · 부품 이름표가 붙은 쇼케이스 · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
 import SKILL from "../ai/SKILL.md?raw";
 import LINT from "../lint/eslint.lumen.mjs?raw";
+
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
-import { CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS } from "./kit";
+import { Anatomy, Parts } from "./anatomy";
+import { CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS, VERSION } from "./kit";
 import { Showcase } from "./showcase";
 import { CodeBlock, Dial, DocFooter, go } from "./ui";
 
@@ -25,8 +28,8 @@ function Hero() {
           같은 화면이 나오게
         </h1>
         <p className="hero-lead">
-          Lumen UI는 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 레지스트리로 받고,
-          AI는 스킬로 읽어서 같은 화면을 만듭니다.
+          Lumen UI는 화면의 치수를 토큰으로 정해 두는 UI 키트입니다. 팀원은 레지스트리로 받고, AI는 스킬로 읽어서 같은
+          치수로 화면을 짭니다.
         </p>
         <div className="hero-actions">
           <Button size="lg" onClick={() => go("ai")}>
@@ -40,21 +43,39 @@ function Hero() {
           </a>
         </div>
       </div>
-      <div className="hero-dial">
-        <Dial />
-        <p className="caption">바퀴를 돌려 보세요. 이 페이지와 아래 화면이 함께 바뀝니다.</p>
-      </div>
+      <figure className="sheet">
+        <Anatomy scale={2} className="sheet__draw">
+          <Button>저장하기</Button>
+        </Anatomy>
+        <div className="sheet__controls">
+          <Dial />
+        </div>
+        <figcaption className="sheet__title">
+          <span>버튼 Button</span>
+          <span>축척 2:1</span>
+          <span>Lumen UI {VERSION}</span>
+        </figcaption>
+      </figure>
     </section>
   );
 }
 
 function ShowcaseStage() {
+  const [tags, setTags] = useState(true);
   return (
     <section className="showcase-stage">
       <div className="showcase-frame">
-        <Showcase />
+        <Parts show={tags}>
+          <Showcase />
+        </Parts>
       </div>
-      <p className="caption">그림이 아니라 실제 키트 부품입니다. 탭과 스위치를 눌러 보세요.</p>
+      <div className="showcase-foot">
+        <p className="caption">그림이 아니라 실제 키트 부품입니다. 이름표를 누르면 그 부품의 문서로 갑니다.</p>
+        <Label>
+          <Switch checked={tags} onCheckedChange={setTags} />
+          부품 이름표
+        </Label>
+      </div>
     </section>
   );
 }
@@ -146,7 +167,7 @@ function AiFlow() {
         <li>
           <div className="step-text">
             <h3>팀원이 짠 것과 같은 화면</h3>
-            <p>같은 부품, 같은 토큰입니다. 위에서 바퀴를 돌리면 이 카드도 함께 바뀝니다.</p>
+            <p>같은 부품, 같은 치수입니다. 위에서 바퀴를 돌리면 이 카드도 함께 바뀝니다.</p>
           </div>
           <div className="step-art step-art--live">
             <ResultCard />
@@ -249,20 +270,18 @@ function StartPaths() {
 
 export function Home() {
   return (
-    <div className="home-light">
-      <div className="home">
-        <Hero />
-        <ShowcaseStage />
-        <AiFlow />
-        <Team />
-        <Inventory />
-        <StartPaths />
-        <p className="home-note">
-          사내에서 만든 UI 키트의 구조를 개인 포트폴리오용으로 처음부터 다시 구현했습니다. 회사 코드와 디자인은 들어
-          있지 않습니다.
-        </p>
-        <DocFooter />
-      </div>
+    <div className="home">
+      <Hero />
+      <ShowcaseStage />
+      <AiFlow />
+      <Team />
+      <Inventory />
+      <StartPaths />
+      <p className="home-note">
+        사내에서 만든 UI 키트의 구조를 개인 포트폴리오용으로 처음부터 다시 구현했습니다. 회사 코드와 디자인은 들어 있지
+        않습니다.
+      </p>
+      <DocFooter />
     </div>
   );
 }

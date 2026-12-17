@@ -66,17 +66,31 @@ code,
   text-decoration-color: var(--lm-fg);
 }
 
-/* 브랜드 — 고른 색의 동그란 빛 */
+/* 브랜드 — 도면의 맞춤표: 고른 색 동그라미와 가운데 점 */
 .brand-mark {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
   width: 18px;
   height: 18px;
+  border: 2px solid var(--lm-primary);
+  border-radius: 999px;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
   border-radius: 999px;
   background: var(--lm-primary);
-  box-shadow: 0 0 0 4px var(--lm-primary-soft);
-  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* 머리줄 */
@@ -154,15 +168,6 @@ code,
 }
 
 /* ───────── 첫 화면 ───────── */
-/* 빛 — 고른 색으로 번지는 하나뿐인 장식. 배경 그림이라 화면 밖으로 넘치지 않는다 */
-.home-light {
-  background: radial-gradient(closest-side, oklch(0.88 calc(var(--lm-chroma) * 1.1) var(--lm-hue) / 0.8), transparent) no-repeat;
-  background-size: 900px 900px;
-  background-position: calc(50% + 340px) -160px;
-}
-.dark .home-light {
-  background-image: radial-gradient(closest-side, oklch(0.5 calc(var(--lm-chroma) * 1.1) var(--lm-hue) / 0.5), transparent);
-}
 .home {
   max-width: 1200px;
   margin: 0 auto;
@@ -170,10 +175,10 @@ code,
 }
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
   align-items: center;
-  gap: 48px;
-  padding: 72px 0 64px;
+  gap: 56px;
+  padding: 64px 0 72px;
 }
 .hero h1 {
   margin: 0;
@@ -183,7 +188,7 @@ code,
   line-height: 1.1;
 }
 .hero-lead {
-  max-width: 560px;
+  max-width: 540px;
   margin: 24px 0 0;
   color: var(--site-ink-2);
   font-size: 18px;
@@ -199,16 +204,83 @@ code,
 .hero-actions .quiet-link {
   margin-left: 6px;
 }
-.hero-dial {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-}
 .caption {
   margin: 0;
   color: var(--lm-muted);
   font-size: 13px;
-  text-align: center;
+}
+
+/* 도면 한 장 — 격자 종이 위의 치수선, 아래에 다이얼, 맨 아래 표제란 */
+.sheet {
+  margin: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--lm-fg);
+  border-radius: 6px;
+  background: var(--lm-surface);
+}
+.sheet__draw {
+  display: grid;
+  place-items: center;
+  height: 290px;
+  border-bottom: 1px solid var(--lm-border);
+}
+.sheet__draw,
+.stage--measure {
+  background-color: var(--lm-surface);
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
+}
+.sheet__controls {
+  padding: 20px 24px;
+}
+.sheet__title {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  border-top: 1.5px solid var(--lm-fg);
+  color: var(--lm-fg);
+  font: 600 11px / 1 var(--lm-font-mono);
+}
+.sheet__title span {
+  padding: 9px 14px;
+}
+.sheet__title span + span {
+  border-left: 1.5px solid var(--lm-fg);
+}
+
+/* 치수선 — 실제 부품을 재서 그린 선과 값 (anatomy.tsx) */
+.anatomy {
+  position: relative;
+}
+.anatomy__subject {
+  display: contents;
+}
+.anatomy__subject--scaled {
+  display: block;
+}
+.anatomy__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.anatomy__lines path {
+  fill: none;
+  stroke: var(--lm-primary);
+  stroke-width: 1.5;
+}
+.anatomy__lines circle {
+  fill: var(--lm-surface);
+  stroke: var(--lm-primary);
+  stroke-width: 1.5;
+}
+.anatomy__lines text {
+  fill: var(--lm-primary);
+  font: 600 11px var(--lm-font-mono);
 }
 
 /* 다이얼 — 색상 바퀴 + 진하기 · 둥글기 */
@@ -219,14 +291,33 @@ code,
   width: 100%;
   max-width: 360px;
 }
+.dial__side {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+.sheet__controls .dial {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  max-width: none;
+  --wheel-size: 132px;
+}
+.sheet__controls .dial__foot {
+  justify-content: flex-start;
+}
 .wheel {
+  --wheel-size: 248px;
   position: relative;
-  width: 248px;
-  height: 248px;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
   border-radius: 999px;
   cursor: grab;
   touch-action: none;
   user-select: none;
+}
+.sheet__controls .wheel {
+  --wheel-size: 132px;
 }
 .wheel:active {
   cursor: grabbing;
@@ -260,39 +351,38 @@ code,
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 28px;
-  height: 28px;
-  margin: -14px;
+  width: calc(var(--wheel-size) * 0.105 + 4px);
+  height: calc(var(--wheel-size) * 0.105 + 4px);
+  margin: calc(var(--wheel-size) * -0.0525 - 2px);
   border-radius: 999px;
   background: var(--lm-surface);
-  box-shadow: 0 0 0 4px var(--lm-primary), 0 4px 12px oklch(0 0 0 / 0.3);
-  transform: rotate(var(--wheel-angle)) translateY(-111px);
+  box-shadow: 0 0 0 3px var(--lm-primary), 0 3px 8px oklch(0 0 0 / 0.3);
+  transform: rotate(var(--wheel-angle)) translateY(calc(var(--wheel-size) * -0.4475));
 }
 .wheel:focus-visible .wheel__knob {
-  box-shadow: 0 0 0 4px var(--lm-primary), 0 0 0 8px var(--lm-ring);
+  box-shadow: 0 0 0 3px var(--lm-primary), 0 0 0 7px var(--lm-ring);
 }
 .wheel__core {
   position: absolute;
-  inset: 54px;
+  inset: calc(var(--wheel-size) * 0.218);
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 4px;
-  border-radius: calc(var(--lm-radius) * 2.5);
+  gap: 2px;
+  border-radius: calc(var(--lm-radius) * var(--wheel-size) / 100px);
   background: var(--lm-primary);
   color: var(--lm-primary-fg);
-  box-shadow: 0 14px 30px oklch(0.5 var(--lm-chroma) var(--lm-hue) / 0.35);
   transition: border-radius 0.15s;
 }
 .wheel__core b {
-  font-size: 36px;
+  font-size: calc(var(--wheel-size) * 0.145);
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .wheel__core small {
-  font-size: 12px;
+  font-size: calc(var(--wheel-size) * 0.03 + 6px);
   opacity: 0.8;
 }
 .dial__rows {
@@ -329,10 +419,10 @@ code,
   background: var(--lm-primary);
 }
 
-/* 쇼케이스 — 빛을 받는 주인공. 그림자에 고른 색이 섞인다 */
+/* 쇼케이스 — 부품 이름표가 붙은 실제 화면 */
 .showcase-stage {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 128px;
 }
 .showcase-frame {
@@ -342,7 +432,37 @@ code,
   box-shadow:
     0 0 0 1px var(--lm-border),
     0 2px 6px oklch(0 0 0 / 0.05),
-    0 40px 80px -32px oklch(0.45 var(--lm-chroma) var(--lm-hue) / 0.4);
+    0 40px 80px -32px oklch(0.45 var(--lm-chroma) var(--lm-hue) / 0.35);
+}
+.part-map {
+  position: relative;
+  min-width: 1100px; /* 앱의 최소 너비 — 좁은 화면에서는 틀이 가로로 넘긴다 */
+}
+.part-tag {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--lm-primary);
+  color: var(--lm-primary-fg);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--lm-surface);
+  transform: translate(-8px, -60%);
+}
+.part-tag:hover {
+  background: var(--lm-fg);
+  color: var(--lm-bg);
+}
+.showcase-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 /* 첫 화면 구획 */
@@ -717,10 +837,16 @@ h1 {
   min-height: 200px;
   padding: 40px 32px;
   border-radius: 16px;
-  /* 위에서 고른 색의 빛이 비친다 */
-  background: radial-gradient(120% 90% at 50% 0%, var(--lm-primary-soft), transparent 62%), var(--lm-bg);
+  background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
+}
+/* 치수 보기 — 선과 값이 들어갈 자리를 두고, 재는 부품만 남긴다 */
+.stage--measure {
+  padding-block: 92px;
+}
+.stage--measure .anatomy__subject > * + * {
+  visibility: hidden;
 }
 .stage--hero {
   min-height: 300px;
@@ -778,7 +904,7 @@ h1 {
   height: 150px;
   overflow: hidden;
   border-radius: 14px;
-  background: radial-gradient(120% 100% at 50% 0%, var(--lm-primary-soft), transparent 70%), var(--lm-bg);
+  background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
   transition: box-shadow 0.15s, transform 0.15s;
@@ -1444,9 +1570,15 @@ h1 {
   .hero h1 {
     font-size: 40px;
   }
-  .home-light {
-    background-size: 680px 680px;
-    background-position: 50% 300px;
+  .sheet__draw {
+    height: 250px;
+  }
+  .sheet__controls .dial {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .sheet__controls .dial__foot {
+    justify-content: center;
   }
   .showcase-stage {
     margin-bottom: 88px;

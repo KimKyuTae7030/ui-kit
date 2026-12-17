@@ -68,16 +68,16 @@ export function Showcase() {
       <div className="app-main">
         <header className="app-top">
           <div className="app-search">
-            <Input placeholder="작업 · 사람 검색" />
+            <Input placeholder="작업 · 사람 검색" data-part />
             <span>
-              <Kbd>⌘</Kbd>
+              <Kbd data-part>⌘</Kbd>
               <Kbd>K</Kbd>
             </span>
           </div>
           <Button variant="outline" size="sm">
             공유
           </Button>
-          <Avatar>
+          <Avatar data-part>
             <AvatarFallback>도윤</AvatarFallback>
           </Avatar>
         </header>
@@ -91,7 +91,9 @@ export function Showcase() {
             <Button variant="outline" size="sm">
               내보내기
             </Button>
-            <Button size="sm">새 작업</Button>
+            <Button size="sm" data-part>
+              새 작업
+            </Button>
           </div>
 
           <div className="app-stats">
@@ -99,25 +101,25 @@ export function Showcase() {
               ["완료", "8 / 12", 66],
               ["이번 주 마감", "5", 40],
               ["지연", "1", 8],
-            ].map(([label, value, percent]) => (
-              <Card key={label}>
+            ].map(([label, value, percent], i) => (
+              <Card key={label} data-part={i === 0 || undefined}>
                 <CardHeader>
                   <CardDescription>{label}</CardDescription>
                   <CardTitle>{value}</CardTitle>
                 </CardHeader>
-                <Progress value={percent as number} aria-label={label as string} />
+                <Progress value={percent as number} aria-label={label as string} data-part={i === 1 || undefined} />
               </Card>
             ))}
           </div>
 
           <Tabs defaultValue="all">
-            <TabsList>
+            <TabsList data-part>
               <TabsTrigger value="all">전체 12</TabsTrigger>
               <TabsTrigger value="doing">진행 중 5</TabsTrigger>
               <TabsTrigger value="done">완료 7</TabsTrigger>
             </TabsList>
             <TabsContent value="all">
-              <Table>
+              <Table data-part>
                 <TableHeader>
                   <TableRow>
                     <TableHead>작업</TableHead>
@@ -142,7 +144,9 @@ export function Showcase() {
                       </TableCell>
                       <TableCell>{task.due}</TableCell>
                       <TableCell>
-                        <Badge variant={VARIANT[task.status as keyof typeof VARIANT]}>{task.status}</Badge>
+                        <Badge variant={VARIANT[task.status as keyof typeof VARIANT]} data-part={task === TASKS[0] || undefined}>
+                          {task.status}
+                        </Badge>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -154,7 +158,7 @@ export function Showcase() {
       </div>
 
       <aside className="app-panel">
-        <Alert>
+        <Alert data-part>
           <AlertTitle>마감이 하루 남았어요</AlertTitle>
           <AlertDescription>로그인 화면 다듬기 · 12/18</AlertDescription>
         </Alert>
@@ -166,7 +170,7 @@ export function Showcase() {
           <CardContent className="app-switches">
             <Label>
               새 작업 배정
-              <Switch defaultChecked />
+              <Switch defaultChecked data-part />
             </Label>
             <Label>
               마감 하루 전

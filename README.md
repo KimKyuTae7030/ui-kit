@@ -36,6 +36,7 @@ flowchart LR
 
 - **규칙은 한 파일** — `ai/rules.md` 가 AI 스킬에도, 문서 사이트의 ‘화면 규칙’에도 그대로 들어갑니다.
 - **보이는 코드 = 실제 예시** — 문서의 코드 탭은 `site/demos/*.tsx` 소스를 그대로 읽습니다.
+- **치수선은 그리지 않고 잰다** — 첫 화면의 도면과 컴포넌트 페이지의 ‘치수’ 보기(`site/anatomy.tsx`)는 화면의 실제 부품을 재서 너비 · 높이 · 둥글기 · 글자 · 색이 어느 토큰인지 그립니다.
 - **registry.json 하나가 목록의 원본** — 레지스트리, 사이트 메뉴 · 검색, `components.md`, `llms.txt`, 화면 비교 대상이 모두 여기서 나옵니다.
 
 ## 쓰기
@@ -65,7 +66,7 @@ main 에 push 하면 GitHub Actions 가 검사 → 빌드 → 화면 비교를 �
 |---|---|
 | `src/components/ui/` · `src/styles/lumen.css` | 키트 — 레지스트리로 나가는 것 |
 | `ai/` · `lint/` | AI 안내 스킬 · lint 규칙과 그 테스트 |
-| `site/` | 문서 사이트 — `kit.ts`(목록) · `demos/`(예시 · Props) · `home.tsx` · `pages.tsx` · `main.tsx` |
+| `site/` | 문서 사이트 — `kit.ts`(목록) · `demos/`(예시 · Props) · `anatomy.tsx`(치수선 · 부품 이름표) · `home.tsx` · `pages.tsx` · `main.tsx` |
 | `changes.json` | 변경 이력 — 판 · 날짜 · 다시 추가할 항목 · 기존 화면이 바뀌는지 |
 | `scripts/gen-docs.mjs` | registry.json 에서 `ai/components.md` · `llms.txt` 를 만든다 |
 
