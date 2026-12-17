@@ -2,56 +2,83 @@
  * Lumen UI — 모양의 원본. 토큰 · 디자인 3종 · 다크 테마 · 컴포넌트 CSS.
  * 컴포넌트(tsx)는 이 클래스를 붙이기만 하고 색 · 크기를 직접 정하지 않는다.
  *
- * 디자인: <html data-design="warm | mono">   (없으면 기본)
- * 다크:   <html class="dark">
+ * 디자인: data-design="lumen | warm | mono"  (html 이나 아무 요소에, 없으면 lumen)
+ * 다크:   class="dark"                       (html 에)
  */
 
-:root {
-  --lm-hue: 265;
-  --lm-chroma: 0.19;
-  --lm-radius: 10px;
-  --lm-font: "Pretendard", system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  --lm-bg: oklch(0.985 0.003 var(--lm-hue));
-  --lm-surface: oklch(1 0 0);
-  --lm-fg: oklch(0.22 0.02 var(--lm-hue));
-  --lm-muted: oklch(0.52 0.02 var(--lm-hue));
-  --lm-subtle: oklch(0.955 0.01 var(--lm-hue));
-  --lm-border: oklch(0.9 0.01 var(--lm-hue));
-  --lm-primary: oklch(0.53 var(--lm-chroma) var(--lm-hue));
-  --lm-primary-fg: oklch(0.99 0 0);
-  --lm-danger: oklch(0.58 0.2 27);
-  --lm-ring: oklch(0.6 var(--lm-chroma) var(--lm-hue) / 0.35);
-  --lm-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 4px 12px oklch(0 0 0 / 0.04);
+/* 1. 디자인마다 다른 바탕 값 */
+:root,
+[data-design="lumen"] {
+  --lm-hue: 172;
+  --lm-chroma: 0.12;
+  --lm-radius: 8px;
 }
-
-/* 디자인 — 같은 토큰 이름, 값만 다르다. 다크보다 앞에 둔다(다크가 이긴다). */
 [data-design="warm"] {
-  --lm-hue: 55;
-  --lm-chroma: 0.15;
+  --lm-hue: 48;
+  --lm-chroma: 0.16;
   --lm-radius: 4px;
 }
 [data-design="mono"] {
+  --lm-hue: 260;
   --lm-chroma: 0;
-  --lm-radius: 0px;
-  --lm-primary: oklch(0.25 0 0);
+  --lm-radius: 2px;
 }
 
-.dark {
-  --lm-bg: oklch(0.17 0.01 var(--lm-hue));
-  --lm-surface: oklch(0.21 0.012 var(--lm-hue));
+/* 2. 디자인과 상관없는 값 */
+:root {
+  --lm-font: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --lm-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --lm-text-xs: 12px;
+  --lm-text-sm: 13px;
+  --lm-text-md: 14px;
+  --lm-text-lg: 16px;
+  --lm-text-xl: 20px;
+  --lm-text-2xl: 28px;
+  --lm-text-display: 52px;
+}
+
+/* 3. 바탕 값에서 계산하는 색 — [data-design] 마다 다시 계산해서, 미리보기 안에서만 디자인을 바꿔도 맞게 나온다 */
+:root,
+[data-design] {
+  --lm-bg: oklch(0.985 0.004 var(--lm-hue));
+  --lm-surface: oklch(1 0 0);
+  --lm-fg: oklch(0.21 0.015 var(--lm-hue));
+  --lm-muted: oklch(0.5 0.015 var(--lm-hue));
+  --lm-subtle: oklch(0.955 0.008 var(--lm-hue));
+  --lm-border: oklch(0.9 0.008 var(--lm-hue));
+  --lm-primary: oklch(0.52 var(--lm-chroma) var(--lm-hue));
+  --lm-primary-fg: oklch(0.99 0 0);
+  --lm-primary-soft: oklch(0.95 calc(var(--lm-chroma) * 0.3) var(--lm-hue));
+  --lm-danger: oklch(0.57 0.2 27);
+  --lm-ring: oklch(0.6 var(--lm-chroma) var(--lm-hue) / 0.35);
+  --lm-shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 2px 6px oklch(0 0 0 / 0.04);
+  --lm-shadow-lg: 0 16px 48px oklch(0 0 0 / 0.1), 0 2px 6px oklch(0 0 0 / 0.05);
+  color-scheme: light;
+}
+[data-design="mono"] {
+  --lm-primary: oklch(0.24 0 0);
+  --lm-primary-soft: oklch(0.94 0 0);
+}
+.dark,
+.dark [data-design] {
+  --lm-bg: oklch(0.165 0.008 var(--lm-hue));
+  --lm-surface: oklch(0.2 0.01 var(--lm-hue));
   --lm-fg: oklch(0.95 0.005 var(--lm-hue));
-  --lm-muted: oklch(0.7 0.015 var(--lm-hue));
-  --lm-subtle: oklch(0.26 0.012 var(--lm-hue));
-  --lm-border: oklch(0.32 0.012 var(--lm-hue));
-  --lm-primary: oklch(0.74 calc(var(--lm-chroma) * 0.8) var(--lm-hue));
+  --lm-muted: oklch(0.7 0.012 var(--lm-hue));
+  --lm-subtle: oklch(0.255 0.01 var(--lm-hue));
+  --lm-border: oklch(0.31 0.01 var(--lm-hue));
+  --lm-primary: oklch(0.76 calc(var(--lm-chroma) * 0.9) var(--lm-hue));
   --lm-primary-fg: oklch(0.18 0.02 var(--lm-hue));
-  --lm-danger: oklch(0.66 0.19 27);
+  --lm-primary-soft: oklch(0.3 calc(var(--lm-chroma) * 0.4) var(--lm-hue));
+  --lm-danger: oklch(0.68 0.18 27);
   --lm-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+  --lm-shadow-lg: 0 16px 48px oklch(0 0 0 / 0.5);
+  color-scheme: dark;
 }
 
-/* components 층 — Tailwind 앱에서 className 유틸리티가 이 규칙을 덮을 수 있게 */
+/* 4. 컴포넌트 — components 층이라 Tailwind 앱에서 className 유틸리티가 이 규칙을 덮을 수 있다 */
 @layer components {
+  /* Button */
   .lm-btn {
     box-sizing: border-box;
     display: inline-flex;
@@ -64,14 +91,16 @@
     border-radius: var(--lm-radius);
     background: var(--lm-primary);
     color: var(--lm-primary-fg);
-    font: 500 14px/1 var(--lm-font);
+    font: 500 var(--lm-text-md) / 1 var(--lm-font);
     white-space: nowrap;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s;
   }
   .lm-btn:hover { background: color-mix(in oklch, var(--lm-primary), var(--lm-fg) 12%); }
   .lm-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--lm-ring); }
   .lm-btn:disabled { opacity: 0.5; pointer-events: none; }
+  .lm-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
   .lm-btn--secondary { background: var(--lm-subtle); color: var(--lm-fg); }
   .lm-btn--secondary:hover { background: color-mix(in oklch, var(--lm-subtle), var(--lm-fg) 6%); }
@@ -84,41 +113,245 @@
   .lm-btn--link { height: auto; padding: 0; background: transparent; color: var(--lm-primary); }
   .lm-btn--link:hover { background: transparent; text-decoration: underline; }
 
-  .lm-btn--sm { height: 30px; padding: 0 10px; font-size: 13px; }
-  .lm-btn--lg { height: 42px; padding: 0 20px; font-size: 15px; }
+  .lm-btn--sm { height: 30px; padding: 0 10px; font-size: var(--lm-text-sm); }
+  .lm-btn--lg { height: 42px; padding: 0 20px; font-size: var(--lm-text-lg); }
   .lm-btn--icon { width: 36px; padding: 0; }
 
+  /* Badge */
   .lm-badge {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     height: 22px;
     padding: 0 8px;
     border: 1px solid transparent;
     border-radius: 999px;
     background: var(--lm-primary);
     color: var(--lm-primary-fg);
-    font: 500 12px/1 var(--lm-font);
+    font: 500 var(--lm-text-xs) / 1 var(--lm-font);
+    white-space: nowrap;
   }
   .lm-badge--secondary { background: var(--lm-subtle); color: var(--lm-fg); }
   .lm-badge--outline { background: transparent; color: var(--lm-fg); border-color: var(--lm-border); }
   .lm-badge--destructive { background: var(--lm-danger); color: oklch(0.99 0 0); }
 
-  .lm-input {
+  /* Input · Textarea · NativeSelect — 같은 칸 모양 */
+  .lm-input,
+  .lm-textarea,
+  .lm-select > select {
     box-sizing: border-box;
     width: 100%;
-    height: 36px;
-    padding: 0 12px;
     border: 1px solid var(--lm-border);
     border-radius: var(--lm-radius);
     background: var(--lm-surface);
     color: var(--lm-fg);
-    font: 14px var(--lm-font);
+    font: var(--lm-text-md) / 1.5 var(--lm-font);
   }
-  .lm-input::placeholder { color: var(--lm-muted); }
-  .lm-input:focus-visible { outline: none; border-color: var(--lm-primary); box-shadow: 0 0 0 3px var(--lm-ring); }
-  .lm-input:disabled { opacity: 0.5; }
-  .lm-input[aria-invalid="true"] { border-color: var(--lm-danger); }
+  .lm-input { height: 36px; padding: 0 12px; }
+  .lm-textarea { min-height: 80px; padding: 8px 12px; resize: vertical; }
+  .lm-input::placeholder,
+  .lm-textarea::placeholder { color: var(--lm-muted); }
+  .lm-input:focus-visible,
+  .lm-textarea:focus-visible,
+  .lm-select > select:focus-visible { outline: none; border-color: var(--lm-primary); box-shadow: 0 0 0 3px var(--lm-ring); }
+  .lm-input:disabled,
+  .lm-textarea:disabled,
+  .lm-select > select:disabled { opacity: 0.5; }
+  .lm-input[aria-invalid="true"],
+  .lm-textarea[aria-invalid="true"],
+  .lm-select > select[aria-invalid="true"] { border-color: var(--lm-danger); }
 
+  .lm-select { position: relative; display: inline-flex; min-width: 160px; }
+  .lm-select > select { height: 36px; padding: 0 32px 0 12px; appearance: none; cursor: pointer; }
+  .lm-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    width: 6px;
+    height: 6px;
+    border: solid var(--lm-muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  /* Label */
+  .lm-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lm-fg);
+    font: 500 var(--lm-text-sm) / 1.4 var(--lm-font);
+  }
+
+  /* Checkbox */
+  .lm-checkbox {
+    box-sizing: border-box;
+    position: relative;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--lm-border);
+    border-radius: min(var(--lm-radius), 4px);
+    background: var(--lm-surface);
+    appearance: none;
+    cursor: pointer;
+  }
+  .lm-checkbox:checked { border-color: var(--lm-primary); background: var(--lm-primary); }
+  .lm-checkbox:checked::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 4.5px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--lm-primary-fg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .lm-checkbox:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--lm-ring); }
+  .lm-checkbox:disabled { opacity: 0.5; cursor: default; }
+
+  /* Switch */
+  .lm-switch {
+    box-sizing: border-box;
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--lm-border);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .lm-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: oklch(1 0 0);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+    transition: transform 0.15s;
+  }
+  .lm-switch:checked { background: var(--lm-primary); }
+  .lm-switch:checked::before { transform: translateX(14px); }
+  .lm-switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--lm-ring); }
+  .lm-switch:disabled { opacity: 0.5; cursor: default; }
+
+  /* Avatar */
+  .lm-avatar {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--lm-primary-soft);
+    color: var(--lm-primary);
+    font: 600 var(--lm-text-xs) / 1 var(--lm-font);
+  }
+  .lm-avatar__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* Kbd */
+  .lm-kbd {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--lm-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--lm-surface);
+    color: var(--lm-muted);
+    font: 500 11px / 1 var(--lm-font-mono);
+  }
+
+  /* Progress */
+  .lm-progress { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: var(--lm-subtle); }
+  .lm-progress__bar { height: 100%; border-radius: inherit; background: var(--lm-primary); transition: width 0.3s; }
+
+  /* Skeleton */
+  .lm-skeleton { border-radius: var(--lm-radius); background: var(--lm-subtle); animation: lm-pulse 1.6s ease-in-out infinite; }
+  @keyframes lm-pulse { 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .lm-skeleton { animation: none; } }
+
+  /* Alert */
+  .lm-alert {
+    box-sizing: border-box;
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--lm-border);
+    border-radius: var(--lm-radius);
+    background: var(--lm-surface);
+    color: var(--lm-fg);
+  }
+  .lm-alert:has(> svg) { grid-template-columns: 16px 1fr; column-gap: 10px; }
+  .lm-alert > svg { grid-row: span 2; width: 16px; height: 16px; margin-top: 2px; }
+  .lm-alert--destructive { border-color: color-mix(in oklch, var(--lm-danger), var(--lm-border) 55%); color: var(--lm-danger); }
+  .lm-alert__title { font: 600 var(--lm-text-md) / 1.4 var(--lm-font); }
+  .lm-alert__description { color: var(--lm-muted); font: var(--lm-text-sm) / 1.5 var(--lm-font); }
+  .lm-alert--destructive .lm-alert__description { color: color-mix(in oklch, var(--lm-danger), var(--lm-fg) 30%); }
+
+  /* Separator */
+  .lm-separator { flex-shrink: 0; background: var(--lm-border); }
+  .lm-separator[data-orientation="horizontal"] { width: 100%; height: 1px; }
+  .lm-separator[data-orientation="vertical"] { width: 1px; align-self: stretch; }
+
+  /* Tabs — 밑줄 탭 */
+  .lm-tabs { display: flex; flex-direction: column; gap: 16px; }
+  .lm-tabs__list { display: flex; gap: 20px; border-bottom: 1px solid var(--lm-border); }
+  .lm-tabs__trigger {
+    position: relative;
+    height: 36px;
+    margin-bottom: -1px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--lm-muted);
+    font: 500 var(--lm-text-md) / 1 var(--lm-font);
+    cursor: pointer;
+  }
+  .lm-tabs__trigger:hover { color: var(--lm-fg); }
+  .lm-tabs__trigger[aria-selected="true"] { border-bottom-color: var(--lm-primary); color: var(--lm-fg); }
+  .lm-tabs__trigger:focus-visible { outline: 2px solid var(--lm-ring); outline-offset: 2px; border-radius: 2px; }
+  .lm-tabs__trigger:disabled { opacity: 0.5; cursor: default; }
+  .lm-tabs__content:focus-visible { outline: 2px solid var(--lm-ring); outline-offset: 4px; border-radius: 2px; }
+
+  /* Table */
+  .lm-table-wrap { width: 100%; overflow-x: auto; }
+  .lm-table { width: 100%; border-collapse: collapse; color: var(--lm-fg); font: var(--lm-text-sm) / 1.5 var(--lm-font); }
+  .lm-table th {
+    height: 36px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--lm-border);
+    color: var(--lm-muted);
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .lm-table td { height: 44px; padding: 0 12px; border-bottom: 1px solid var(--lm-border); }
+  .lm-table tbody tr:hover td { background: color-mix(in oklch, var(--lm-subtle), transparent 50%); }
+  .lm-table caption { padding-top: 12px; caption-side: bottom; color: var(--lm-muted); font-size: var(--lm-text-xs); }
+
+  /* Card */
   .lm-card {
     box-sizing: border-box;
     display: flex;
@@ -132,8 +365,8 @@
     box-shadow: var(--lm-shadow);
   }
   .lm-card__header { display: flex; flex-direction: column; gap: 4px; }
-  .lm-card__title { font: 600 16px/1.3 var(--lm-font); }
-  .lm-card__description { color: var(--lm-muted); font: 14px/1.5 var(--lm-font); }
-  .lm-card__content { font: 14px/1.6 var(--lm-font); }
+  .lm-card__title { font: 600 var(--lm-text-lg) / 1.3 var(--lm-font); }
+  .lm-card__description { color: var(--lm-muted); font: var(--lm-text-md) / 1.5 var(--lm-font); }
+  .lm-card__content { font: var(--lm-text-md) / 1.6 var(--lm-font); }
   .lm-card__footer { display: flex; align-items: center; gap: 8px; }
 }

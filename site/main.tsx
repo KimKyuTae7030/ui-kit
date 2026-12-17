@@ -1,124 +1,188 @@
 import "../src/styles/lumen.css";
 import "./site.css";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 
-import registry from "../registry.json";
+import { COMPONENTS, type Design, DESIGNS, REPO_URL, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
+import { Changelog, ComponentPage, ComponentsIndex, DesignPage, Home, Install, Intro, NotFound, Tokens } from "./pages";
+import { go, Icon, Prefs, ThemeToggle } from "./ui";
 
-// 제목 · 설명은 registry.json 하나에서 — 사이트와 레지스트리가 어긋나지 않는다
-const DEMOS: Record<string, ReactNode> = {
-  button: (
-    <>
-      <div className="row">
-        <Button>저장</Button>
-        <Button variant="secondary">보조</Button>
-        <Button variant="outline">외곽선</Button>
-        <Button variant="ghost">고스트</Button>
-        <Button variant="destructive">삭제</Button>
-        <Button variant="link">링크</Button>
-      </div>
-      <div className="row">
-        <Button size="sm">작게</Button>
-        <Button>기본</Button>
-        <Button size="lg">크게</Button>
-        <Button size="icon" aria-label="더하기">+</Button>
-        <Button disabled>비활성</Button>
-      </div>
-    </>
-  ),
-  badge: (
-    <div className="row">
-      <Badge>새 기능</Badge>
-      <Badge variant="secondary">초안</Badge>
-      <Badge variant="outline">보관</Badge>
-      <Badge variant="destructive">오류</Badge>
-    </div>
-  ),
-  input: (
-    <div className="stack">
-      <Input placeholder="이메일" />
-      <Input defaultValue="잘못된 값" aria-invalid="true" />
-      <Input placeholder="비활성" disabled />
-    </div>
-  ),
-  card: (
-    <Card style={{ maxWidth: 360 }}>
-      <CardHeader>
-        <CardTitle>프로젝트 초대</CardTitle>
-        <CardDescription>팀원이 함께 편집할 수 있어요.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Input placeholder="이메일 주소" />
-      </CardContent>
-      <CardFooter>
-        <Button>초대</Button>
-        <Button variant="ghost">취소</Button>
-      </CardFooter>
-    </Card>
-  ),
-};
+// ?design=warm&theme=dark 로 열 수 있다 — 화면 비교 테스트 · 링크 공유
+const query = new URLSearchParams(location.search);
+const saved = (key: string) => query.get(key) ?? localStorage.getItem(`lumen-${key}`);
+const readPath = () => location.hash.replace(/^#\/?/, "");
 
-const COMPONENTS = registry.items.filter((item) => item.type === "registry:ui");
-const DESIGNS = { lumen: "Lumen (기본)", warm: "Warm", mono: "Mono" };
-const REGISTRY_URL = new URL("r/", location.href.split(/[?#]/)[0]).href + "{name}.json"; // URL() 은 { } 를 인코딩한다
-const query = new URLSearchParams(location.search); // ?theme=dark&design=warm — 화면 비교 테스트도 이걸로 연다
+function Page({ path }: { path: string }) {
+  if (path === "") return <Home />;
+  if (path.startsWith("c/")) return <ComponentPage name={path.slice(2)} />;
+  const pages: Record<string, ComponentType> = {
+    intro: Intro,
+    install: Install,
+    design: DesignPage,
+    tokens: Tokens,
+    components: ComponentsIndex,
+    changelog: Changelog,
+  };
+  const Found = pages[path] ?? NotFound;
+  return <Found />;
+}
 
-function Code({ children }: { children: string }) {
-  const [copied, setCopied] = useState(false);
+function Sidebar({ path }: { path: string }) {
+  const section = sectionOf(path);
+  if (!section) return <aside className="sidebar" />;
+  let group: string | undefined;
   return (
-    <div className="code">
-      <pre>{children}</pre>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigator.clipboard.writeText(children).then(() => setCopied(true))}
-      >
-        {copied ? "복사됨" : "복사"}
-      </Button>
-    </div>
+    <aside className="sidebar">
+      <div className="sidebar-title">
+        {section.label}
+        {section.id === "components" && <span className="mono muted">{COMPONENTS.length}</span>}
+      </div>
+      <nav>
+        {section.pages.map((page) => {
+          const heading = page.group !== group ? (group = page.group) : undefined;
+          return (
+            <div key={page.path}>
+              {heading && <div className="sidebar-group">{heading}</div>}
+              <a href={`#/${page.path}`} aria-current={page.path === path ? "page" : undefined}>
+                {page.title}
+              </a>
+            </div>
+          );
+        })}
+      </nav>
+    </aside>
   );
 }
 
-function Start() {
+// 본문의 h2 로 목차를 만들고, 스크롤하면 지금 읽는 제목을 표시한다
+function Toc({ path }: { path: string }) {
+  const [items, setItems] = useState<{ id: string; text: string }[]>([]);
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const headings = [...document.querySelectorAll<HTMLElement>(".article h2[id]")];
+    setItems(headings.map((h) => ({ id: h.id, text: h.textContent ?? "" })));
+    const onScroll = () => setActive(headings.filter((h) => h.getBoundingClientRect().top < 120).at(-1)?.id ?? "");
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, [path]);
+  if (!items.length) return <aside className="toc" />;
   return (
-    <article>
-      <h1>Lumen UI</h1>
-      <p className="lead">
-        shadcn 레지스트리로 배포하는 UI 키트입니다. props 는 shadcn 과 같고 모양은 CSS 토큰이 정하므로, shadcn 으로
-        만든 화면에 import 만 바꿔 새 디자인을 입힐 수 있습니다.
-      </p>
-      <h2>1. 레지스트리 등록</h2>
-      <p>
-        <code>components.json</code> 에 한 번:
-      </p>
-      <Code>{JSON.stringify({ registries: { "@lumen": REGISTRY_URL } }, null, 2)}</Code>
-      <h2>2. 컴포넌트 추가</h2>
-      <Code>npx shadcn@latest add @lumen/button @lumen/card</Code>
-      <h2>3. 스타일 연결</h2>
-      <p>
-        처음 한 번, 전역 CSS 에 <code>@import</code> 한 줄을 더합니다 — <code>src/index.css</code> 면{" "}
-        <code>"./styles/lumen.css"</code>, <code>src/app/globals.css</code> 면 <code>"../styles/lumen.css"</code>.
-        디자인은 <code>{'<html data-design="warm">'}</code>, 다크는 <code>{'<html class="dark">'}</code>.
-      </p>
-    </article>
+    <aside className="toc">
+      <div className="toc-title">이 페이지</div>
+      {items.map((item) => (
+        <a
+          key={item.id}
+          href={`#${item.id}`}
+          aria-current={item.id === active ? "location" : undefined}
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          {item.text}
+        </a>
+      ))}
+    </aside>
+  );
+}
+
+// ⌘K · Ctrl+K · / 로 연다. ↑ ↓ 로 고르고 Enter 로 간다
+function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [text, setText] = useState("");
+  const [at, setAt] = useState(0);
+  const results = useMemo(() => {
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    return SEARCH.filter((item) => words.every((w) => item.text.toLowerCase().includes(w))).slice(0, 12);
+  }, [text]);
+
+  useEffect(() => {
+    if (open && !dialog.current?.open) {
+      setText("");
+      setAt(0);
+      dialog.current?.showModal();
+    }
+    if (!open) dialog.current?.close();
+  }, [open]);
+
+  const pick = (path: string) => {
+    onClose();
+    go(path);
+  };
+
+  return (
+    <dialog ref={dialog} className="search" onClose={onClose} onClick={(e) => e.target === dialog.current && onClose()}>
+      <div className="search-box">
+        <Icon name="search" />
+        <input
+          autoFocus
+          placeholder="컴포넌트 · 페이지 · 토큰 검색"
+          aria-label="검색"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setAt(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") setAt((i) => Math.min(i + 1, results.length - 1));
+            else if (e.key === "ArrowUp") setAt((i) => Math.max(i - 1, 0));
+            else if (e.key === "Enter" && results[at]) pick(results[at].path);
+            else return;
+            e.preventDefault();
+          }}
+        />
+        <Kbd>Esc</Kbd>
+      </div>
+      <ul role="listbox" aria-label="검색 결과">
+        {results.map((item, i) => (
+          <li
+            key={item.kind + item.title}
+            role="option"
+            aria-selected={i === at}
+            onMouseEnter={() => setAt(i)}
+            onClick={() => pick(item.path)}
+          >
+            <span>{item.title}</span>
+            <span className="muted">{item.kind}</span>
+          </li>
+        ))}
+        {!results.length && <li className="muted">‘{text}’ 에 맞는 것이 없습니다</li>}
+      </ul>
+    </dialog>
   );
 }
 
 function App() {
-  const [route, setRoute] = useState(location.hash.slice(2));
-  const [dark, setDark] = useState(query.get("theme") === "dark");
-  const [design, setDesign] = useState(query.get("design") ?? "lumen");
+  const [path, setPath] = useState(readPath);
+  const [design, setDesign] = useState<Design>(() => {
+    const value = saved("design");
+    return value && value in DESIGNS ? (value as Design) : "lumen";
+  });
+  const [dark, setDark] = useState(() => saved("theme") === "dark");
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
-    const onHash = () => setRoute(location.hash.slice(2));
+    const onHash = () => {
+      setPath(readPath());
+      scrollTo(0, 0);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select");
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setSearching(true);
+      }
+    };
     addEventListener("hashchange", onHash);
-    return () => removeEventListener("hashchange", onHash);
+    addEventListener("keydown", onKey);
+    return () => {
+      removeEventListener("hashchange", onHash);
+      removeEventListener("keydown", onKey);
+    };
   }, []);
 
   useEffect(() => {
@@ -126,53 +190,54 @@ function App() {
     html.classList.toggle("dark", dark);
     if (design === "lumen") delete html.dataset.design;
     else html.dataset.design = design;
-  }, [dark, design]);
+    localStorage.setItem("lumen-design", design);
+    localStorage.setItem("lumen-theme", dark ? "dark" : "light");
+  }, [design, dark]);
 
-  const item = COMPONENTS.find((c) => c.name === route);
+  const section = sectionOf(path);
 
   return (
-    <div className="site">
+    <Prefs.Provider value={{ design, setDesign, dark, setDark }}>
       <header className="site-header">
-        <a className="site-logo" href="#/">
+        <a className="brand" href="#/">
+          <span className="brand-mark" />
           Lumen UI
+          <span className="version">v{VERSION}</span>
         </a>
-        <select aria-label="디자인" value={design} onChange={(e) => setDesign(e.target.value)}>
-          {Object.entries(DESIGNS).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
+        <nav className="site-nav">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#/${s.pages[0].path}`} aria-current={s === section ? "page" : undefined}>
+              {s.label}
+            </a>
           ))}
-        </select>
-        <Button variant="outline" size="sm" onClick={() => setDark(!dark)}>
-          {dark ? "라이트" : "다크"}
-        </Button>
-      </header>
-      <nav className="site-nav">
-        <a href="#/" aria-current={item ? undefined : "page"}>
-          시작하기
-        </a>
-        {COMPONENTS.map((c) => (
-          <a key={c.name} href={`#/${c.name}`} aria-current={c.name === route ? "page" : undefined}>
-            {c.title}
+        </nav>
+        <div className="site-actions">
+          <button className="search-button" onClick={() => setSearching(true)}>
+            <Icon name="search" />
+            검색
+            <Kbd>⌘K</Kbd>
+          </button>
+          <ThemeToggle />
+          <a className="lm-btn lm-btn--ghost lm-btn--icon" href={REPO_URL} aria-label="GitHub">
+            <Icon name="github" />
           </a>
-        ))}
-      </nav>
-      <main className="site-main">
-        {item ? (
-          <article>
-            <h1>{item.title}</h1>
-            <p className="lead">{item.description}</p>
-            <div className="preview" data-testid="preview">
-              {DEMOS[item.name]}
-            </div>
-            <h2>추가</h2>
-            <Code>{`npx shadcn@latest add @lumen/${item.name}`}</Code>
-          </article>
-        ) : (
-          <Start />
-        )}
-      </main>
-    </div>
+        </div>
+      </header>
+
+      {path === "" ? (
+        <Home />
+      ) : (
+        <div className="docs">
+          <Sidebar path={path} />
+          <main className="article" key={path}>
+            <Page path={path} />
+          </main>
+          <Toc path={path} />
+        </div>
+      )}
+
+      <Search open={searching} onClose={() => setSearching(false)} />
+    </Prefs.Provider>
   );
 }
 
