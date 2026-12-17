@@ -814,9 +814,6 @@ export function Story() {
           <a className="quiet-link" href={REPO_URL}>
             GitHub 저장소
           </a>
-          <a className="quiet-link" href={`${REPO_URL}/commits/main`}>
-            커밋 기록
-          </a>
         </p>
       </Section>
     </>
