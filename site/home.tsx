@@ -1,4 +1,4 @@
-// 첫 화면 — 한 문장 · 토큰 다이얼(이 사이트의 주인공) · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
+// 첫 화면 — 한 문장과 빛 다이얼(이 사이트의 주인공) · 쇼케이스 · AI가 키트대로 짜는 과정 · 팀이 같은 규칙을 지키는 방법 · 시작하기
 import SKILL from "../ai/SKILL.md?raw";
 import LINT from "../lint/eslint.lumen.mjs?raw";
 
@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 
 import { CATEGORIES, COMPONENTS, DESIGNS, REPO_URL, SHOTS } from "./kit";
 import { Showcase } from "./showcase";
-import { CodeBlock, Dial, DocFooter, go, useLookProps } from "./ui";
+import { CodeBlock, Dial, DocFooter, go } from "./ui";
 
 // 보이는 글은 실제 파일에서 꺼낸다 — 스킬 고르기 표의 한 줄, lint 규칙의 실제 메시지
 const SKILL_LINES = SKILL.split("\n").filter((line) => line.startsWith("| 하고 싶은 것") || line.includes("켜면 바로 반영"));
@@ -18,54 +18,50 @@ const LINT_MESSAGE = LINT.match(/color: "(.+?)"/)![1].replace("{{value}}", "#e11
 function Hero() {
   return (
     <section className="hero">
-      <h1>
-        누가 짜도
-        <br />
-        같은 화면이 나오게
-      </h1>
-      <p className="hero-lead">
-        Lumen UI는 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 레지스트리로 받고,
-        AI는 스킬로 읽어서 같은 화면을 만듭니다.
-      </p>
-      <div className="hero-actions">
-        <Button size="lg" onClick={() => go("ai")}>
-          AI로 시작하기
-        </Button>
-        <Button size="lg" variant="outline" onClick={() => go("components")}>
-          컴포넌트 보기
-        </Button>
-        <a className="quiet-link" href="#/story">
-          만든 과정 보기
-        </a>
+      <div className="hero-text">
+        <h1>
+          누가 짜도
+          <br />
+          같은 화면이 나오게
+        </h1>
+        <p className="hero-lead">
+          Lumen UI는 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 레지스트리로 받고,
+          AI는 스킬로 읽어서 같은 화면을 만듭니다.
+        </p>
+        <div className="hero-actions">
+          <Button size="lg" onClick={() => go("ai")}>
+            AI로 시작하기
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => go("components")}>
+            컴포넌트 보기
+          </Button>
+          <a className="quiet-link" href="#/story">
+            만든 과정 보기
+          </a>
+        </div>
+      </div>
+      <div className="hero-dial">
+        <Dial />
+        <p className="caption">바퀴를 돌려 보세요. 이 페이지와 아래 화면이 함께 바뀝니다.</p>
       </div>
     </section>
   );
 }
 
-function DialStage() {
-  const look = useLookProps();
+function ShowcaseStage() {
   return (
-    <section className="dial-stage">
-      <div className="dial-bar">
-        <p>
-          <b>토큰 세 개를 움직여 보세요.</b> 아래 화면 전체가 바뀝니다.
-        </p>
-        <Dial />
-      </div>
-      <div className="dial-canvas" {...look}>
+    <section className="showcase-stage">
+      <div className="showcase-frame">
         <Showcase />
       </div>
-      <p className="caption">
-        아래 화면은 그림이 아니라 실제 키트 부품입니다. 여기서 맞춘 값은 이 사이트의 모든 미리보기에 그대로 쓰입니다.
-      </p>
+      <p className="caption">그림이 아니라 실제 키트 부품입니다. 탭과 스위치를 눌러 보세요.</p>
     </section>
   );
 }
 
 function ResultCard() {
-  const look = useLookProps();
   return (
-    <div className="result-canvas" {...look}>
+    <div className="result-canvas">
       <Card>
         <CardHeader>
           <CardTitle>팀 알림</CardTitle>
@@ -150,7 +146,7 @@ function AiFlow() {
         <li>
           <div className="step-text">
             <h3>팀원이 짠 것과 같은 화면</h3>
-            <p>같은 부품, 같은 토큰입니다. 위 다이얼을 움직이면 이 카드도 함께 바뀝니다.</p>
+            <p>같은 부품, 같은 토큰입니다. 위에서 바퀴를 돌리면 이 카드도 함께 바뀝니다.</p>
           </div>
           <div className="step-art step-art--live">
             <ResultCard />
@@ -253,18 +249,20 @@ function StartPaths() {
 
 export function Home() {
   return (
-    <div className="home">
-      <Hero />
-      <DialStage />
-      <AiFlow />
-      <Team />
-      <Inventory />
-      <StartPaths />
-      <p className="home-note">
-        사내에서 만든 UI 키트의 구조를 개인 포트폴리오용으로 처음부터 다시 구현했습니다. 회사 코드와 디자인은 들어 있지
-        않습니다.
-      </p>
-      <DocFooter />
+    <div className="home-light">
+      <div className="home">
+        <Hero />
+        <ShowcaseStage />
+        <AiFlow />
+        <Team />
+        <Inventory />
+        <StartPaths />
+        <p className="home-note">
+          사내에서 만든 UI 키트의 구조를 개인 포트폴리오용으로 처음부터 다시 구현했습니다. 회사 코드와 디자인은 들어
+          있지 않습니다.
+        </p>
+        <DocFooter />
+      </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../src/styles/lumen.css";
 import "./site.css";
 
-import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Kbd } from "@/components/ui/kbd";
@@ -24,7 +24,7 @@ import {
   Tokens,
   Update,
 } from "./pages";
-import { CopyButton, DocFooter, go, Icon, type Look, lookOf, Prefs, ThemeToggle } from "./ui";
+import { applyLook, CopyButton, DocFooter, go, Icon, type Look, lookOf, Prefs, ThemeToggle } from "./ui";
 
 // ?design=warm&theme=dark 로 열 수 있다 — 화면 비교 테스트 · 링크 공유
 const query = new URLSearchParams(location.search);
@@ -267,8 +267,9 @@ function App() {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
+  // 그리기 전에 입힌다 — 처음 열 때 기본 디자인이 깜박이지 않게
+  useLayoutEffect(() => {
+    applyLook(look, dark);
     localStorage.setItem("lumen-design", look.design === "mine" ? "" : look.design);
     localStorage.setItem("lumen-look", JSON.stringify(look));
     localStorage.setItem("lumen-theme", dark ? "dark" : "light");

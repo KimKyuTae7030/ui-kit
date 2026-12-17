@@ -1,5 +1,5 @@
 // 사이트 틀에서 여러 곳이 쓰는 작은 부품 — 키트 컴포넌트가 아니라 문서 사이트용
-import { createContext, type CSSProperties, type ReactNode, useContext, useState } from "react";
+import { createContext, type CSSProperties, type PointerEvent, type ReactNode, useContext, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -11,7 +11,7 @@ import { CHANGES, type Design, DESIGNS, REPO_URL, type Section as SectionType, V
 export type Look = { design: Design | "mine"; hue: number; chroma: number; radius: number };
 export const lookOf = (design: Design): Look => ({ design, ...DESIGNS[design] });
 
-// 디자인은 미리보기 · 쇼케이스 · 견본에만 입힌다. 문서 틀은 무채색 그대로, 테마는 전체
+// 고른 모양은 페이지 전체에 입힌다 — html 의 data-design 과 바탕 값 세 개. 문서 틀도 키트 토큰으로 그리니 함께 바뀐다
 export const Prefs = createContext<{
   look: Look;
   setLook: (look: Look) => void;
@@ -21,14 +21,15 @@ export const Prefs = createContext<{
 }>(null!);
 export const usePrefs = () => useContext(Prefs);
 
-// 미리보기 자리에 붙일 속성 — 내 값이면 바탕 값 세 개를 인라인으로 덮는다
-export function useLookProps() {
-  const { look } = usePrefs();
-  const style =
-    look.design === "mine"
-      ? ({ "--lm-hue": look.hue, "--lm-chroma": look.chroma, "--lm-radius": `${look.radius}px` } as CSSProperties)
-      : undefined;
-  return { "data-design": look.design, style };
+export function applyLook(look: Look, dark: boolean) {
+  const html = document.documentElement;
+  html.classList.toggle("dark", dark);
+  html.dataset.design = look.design;
+  const mine = { "--lm-hue": String(look.hue), "--lm-chroma": String(look.chroma), "--lm-radius": `${look.radius}px` };
+  for (const [name, value] of Object.entries(mine)) {
+    if (look.design === "mine") html.style.setProperty(name, value);
+    else html.style.removeProperty(name);
+  }
 }
 
 export const go = (path: string) => (location.hash = `#/${path}`);
@@ -116,7 +117,7 @@ export function DesignSwitch() {
       type="single"
       value={look.design}
       onValueChange={(value) => value !== "mine" && setLook(lookOf(value as Design))}
-      aria-label="미리보기 디자인"
+      aria-label="미리 맞춘 디자인"
     >
       {(Object.keys(DESIGNS) as Design[]).map((id) => (
         <ToggleGroupItem key={id} value={id}>
@@ -134,30 +135,72 @@ export function DesignSwitch() {
   );
 }
 
-// 토큰 다이얼 — 바탕 값 세 개를 움직이면 미리보기 전체가 바뀐다. 맞춘 값은 CSS 로 복사
+// 색상 바퀴 — 끌어서 돌리거나, 키보드 ← → (1도) · PageUp PageDown (10도)
+export function HueWheel() {
+  const { look, setLook } = usePrefs();
+  const setHue = (hue: number) => setLook({ ...look, design: "mine", hue: ((Math.round(hue) % 360) + 360) % 360 });
+  const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - (box.left + box.width / 2);
+    const y = e.clientY - (box.top + box.height / 2);
+    setHue((Math.atan2(x, -y) * 180) / Math.PI); // 12시가 0도, 시계 방향
+  };
+  return (
+    <div
+      className="wheel"
+      role="slider"
+      tabIndex={0}
+      aria-label="색상"
+      aria-valuemin={0}
+      aria-valuemax={359}
+      aria-valuenow={look.hue}
+      aria-valuetext={`${look.hue}도`}
+      style={{ "--wheel-angle": `${look.hue}deg` } as CSSProperties}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        fromPointer(e);
+      }}
+      onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && fromPointer(e)}
+      onKeyDown={(e) => {
+        const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+        if (step === undefined) return;
+        e.preventDefault();
+        setHue(look.hue + step);
+      }}
+    >
+      <span className="wheel__knob" />
+      <span className="wheel__core">
+        <b>{look.hue}°</b>
+        <small>색상</small>
+      </span>
+    </div>
+  );
+}
+
+// 토큰 다이얼 — 바탕 값 세 개(색상 바퀴 · 진하기 · 둥글기)를 움직이면 페이지 전체가 바뀐다. 맞춘 값은 CSS 로 복사
 export function Dial() {
   const { look, setLook } = usePrefs();
   const set = (patch: Partial<Look>) => setLook({ ...look, ...patch, design: "mine" });
   const css = `[data-design="mine"] {\n  --lm-hue: ${look.hue};\n  --lm-chroma: ${look.chroma.toFixed(2)};\n  --lm-radius: ${look.radius}px;\n}`;
   return (
     <div className="dial">
-      <DesignSwitch />
-      <label className="dial__row">
-        <span>색상</span>
-        <Slider min={0} max={360} value={[look.hue]} onValueChange={([hue]) => set({ hue })} />
-        <code>{look.hue}</code>
-      </label>
-      <label className="dial__row">
-        <span>진하기</span>
-        <Slider min={0} max={20} value={[Math.round(look.chroma * 100)]} onValueChange={([c]) => set({ chroma: c / 100 })} />
-        <code>{look.chroma.toFixed(2)}</code>
-      </label>
-      <label className="dial__row">
-        <span>둥글기</span>
-        <Slider min={0} max={16} value={[look.radius]} onValueChange={([radius]) => set({ radius })} />
-        <code>{look.radius}px</code>
-      </label>
-      <CopyButton text={css} label="이 값을 CSS로 복사" />
+      <HueWheel />
+      <div className="dial__rows">
+        <label className="dial__row">
+          <span>진하기</span>
+          <Slider min={0} max={20} value={[Math.round(look.chroma * 100)]} onValueChange={([c]) => set({ chroma: c / 100 })} />
+          <code>{look.chroma.toFixed(2)}</code>
+        </label>
+        <label className="dial__row">
+          <span>둥글기</span>
+          <Slider min={0} max={16} value={[look.radius]} onValueChange={([radius]) => set({ radius })} />
+          <code>{look.radius}px</code>
+        </label>
+      </div>
+      <div className="dial__foot">
+        <DesignSwitch />
+        <CopyButton text={css} label="CSS로 복사" />
+      </div>
     </div>
   );
 }

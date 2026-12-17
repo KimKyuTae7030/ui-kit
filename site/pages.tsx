@@ -39,7 +39,6 @@ import {
   PageHead,
   Section,
   Sub,
-  useLookProps,
   usePrefs,
 } from "./ui";
 
@@ -277,7 +276,6 @@ function DesignSample() {
 
 export function DesignPage() {
   const { setLook } = usePrefs();
-  const look = useLookProps();
   return (
     <>
       <PageHead section={FOUNDATIONS} title="디자인 · 테마">
@@ -289,7 +287,7 @@ export function DesignPage() {
       <Section id="dial" title="다이얼로 맞추기">
         <div className="dial-panel">
           <Dial />
-          <div className="dial-preview" {...look}>
+          <div className="dial-preview">
             <DesignSample />
           </div>
         </div>
@@ -308,14 +306,14 @@ export function DesignPage() {
                 {DESIGNS[id].hue} · {DESIGNS[id].chroma} · {DESIGNS[id].radius}px
               </code>
               <Button variant="outline" size="sm" onClick={() => setLook(lookOf(id))}>
-                미리보기를 이 디자인으로
+                이 디자인으로 보기
               </Button>
             </div>
           ))}
         </div>
         <p>
           html에 두면 앱 전체, 아무 요소에 두면 그 안만 바뀝니다. 색 토큰을 <code>[data-design]</code> 마다 다시
-          계산하기 때문입니다. 이 사이트도 문서 틀은 그대로 두고 미리보기에만 디자인을 입힙니다.
+          계산하기 때문입니다. 위 카드 셋은 각자 자기 디자인으로 그려졌고, 이 사이트는 고른 디자인을 html에 둡니다.
         </p>
       </Section>
       <Section id="theme" title="테마">
@@ -341,7 +339,6 @@ const ALL_TOKENS = [
 
 export function Tokens() {
   const { look, dark } = usePrefs();
-  const scoped = useLookProps();
   const ref = useRef<HTMLDivElement>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   // 고른 디자인 · 테마에서 토큰이 실제로 무슨 값인지 읽는다 — html 의 dark 클래스가 붙은 다음 프레임에
@@ -361,7 +358,7 @@ export function Tokens() {
         </p>
         <DesignSwitch />
       </PageHead>
-      <div ref={ref} {...scoped} className="token-scope">
+      <div ref={ref}>
         <Section id="color" title="색">
           <div className="swatches">
             {COLOR_TOKENS.map(([name, label]) => (
@@ -446,7 +443,6 @@ export function Rules() {
 /* ───────── 컴포넌트 ───────── */
 
 export function ComponentsIndex() {
-  const look = useLookProps();
   return (
     <>
       <PageHead section={COMPONENTS_SECTION} title={`컴포넌트 ${COMPONENTS.length}개`}>
@@ -460,7 +456,7 @@ export function ComponentsIndex() {
               const First = c.examples[0].Demo;
               return (
                 <a key={c.name} href={`#/c/${c.name}`} className="component-card">
-                  <div className="thumb" inert {...look}>
+                  <div className="thumb" inert>
                     <div className="thumb-inner">
                       <First />
                     </div>
@@ -482,10 +478,9 @@ export function ComponentsIndex() {
 }
 
 function Stage({ example, hero }: { example: Example; hero?: boolean }) {
-  const look = useLookProps();
   const Demo = example.Demo;
   return (
-    <div className={hero ? "stage stage--hero" : "stage"} {...look} data-example={hero ? undefined : example.id}>
+    <div className={hero ? "stage stage--hero" : "stage"} data-example={hero ? undefined : example.id}>
       <Demo />
     </div>
   );
