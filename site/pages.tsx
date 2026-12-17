@@ -1,5 +1,6 @@
 import RULES from "../ai/rules.md?raw";
 import SKILL from "../ai/SKILL.md?raw";
+import LINT_TEST from "../lint/eslint.lumen.test.mjs?raw";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
@@ -632,64 +633,190 @@ export function Changelog() {
 
 /* ───────── 만든 과정 — 처음 보는 분 · 채용 담당자를 위한 한 장 ───────── */
 
+const FILE = (path: string) => `${REPO_URL}/blob/main/${path}`;
+// 실제 테스트 파일에서 센다 — 허용할 것(백틱 줄) + 막을 것({ code: 줄)
+const LINT_CASES = (LINT_TEST.match(/^ {4}(?:`|\{ code:)/gm) ?? []).length;
+
+function Proof({ on, links }: { on: string; links: [string, string][] }) {
+  return (
+    <div className="proof">
+      <small>{on}</small>
+      {links.map(([label, href]) => (
+        <a key={label} href={href}>
+          {label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function Story() {
   return (
     <>
-      <PageHead section={STORY} title="만든 과정">
-        <p className="lead">
-          회사에서 여러 제품이 같은 화면 부품을 쓰도록 만든 UI 키트를, 구조는 그대로 두고 공개용으로 처음부터 다시
-          만들었습니다. 회사 코드와 디자인은 들어 있지 않습니다.
-        </p>
-      </PageHead>
-      <Section id="problem" title="풀려던 문제">
-        <ul className="md-list">
-          <li>제품마다 같은 부품을 따로 만들어 모양과 동작이 조금씩 달랐습니다.</li>
-          <li>AI로 화면을 짜는 일이 늘었지만, AI는 팀의 부품과 규칙을 몰라 임의의 색과 크기를 썼습니다.</li>
-          <li>디자인을 바꾸면 무엇이 깨졌는지 사람이 눈으로 찾아야 했습니다.</li>
-        </ul>
-      </Section>
-      <Section id="approach" title="한 일">
-        <dl className="parts">
-          <dt>한 저장소에서 배포</dt>
-          <dd>컴포넌트 · 토큰 · 화면 규칙 · AI 안내 · lint 규칙을 모두 shadcn 레지스트리 항목으로 배포합니다. 받는 쪽은 명령 한 줄입니다.</dd>
-          <dt>디자인은 값 세 개</dt>
-          <dd>색 토큰을 색상 · 진하기 · 둥글기 세 값에서 계산합니다. 디자인 교체는 값 교체이고, 화면 일부에만 입힐 수도 있습니다.</dd>
-          <dt>AI와 사람이 같은 규칙</dt>
-          <dd>화면 규칙은 한 파일(rules.md)이고, 그 파일이 AI 스킬과 이 사이트에 그대로 들어갑니다.</dd>
-          <dt>규칙은 검사로</dt>
-          <dd>토큰 밖의 색 · 글자 크기는 lint 규칙이 막습니다. 규칙 자체도 테스트가 있습니다.</dd>
-          <dt>모양이 바뀌면 멈춤</dt>
-          <dd>모든 예시를 디자인 {Object.keys(DESIGNS).length}종 × 테마 2로 찍어 견주고({SHOTS}장), 달라지면 배포하지 않습니다.</dd>
-        </dl>
-      </Section>
-      <Section id="decisions" title="고민한 것">
-        <ul className="md-list">
-          <li>
-            <b>브라우저 기본 요소 위에 짓기.</b> 대화상자는 dialog, 접기는 details, 라디오 · 슬라이더는 input 입니다.
-            키보드 · 포커스 · 폼 동작을 다시 만들지 않아 코드가 작고 접근성이 기본으로 따라옵니다.
-          </li>
-          <li>
-            <b>치수선은 그리지 않고 잰다.</b> 첫 화면의 도면과 컴포넌트 페이지의 ‘치수’ 보기는 화면에 있는 실제 부품의
-            크기와 계산된 스타일을 읽어 그립니다. 색은 토큰마다 실제 색을 계산해 견주어 어느 토큰인지 찾습니다.
-          </li>
-          <li>
-            <b>보이는 코드가 곧 실제 예시.</b> 문서의 코드 탭은 예시 파일 소스를 그대로 읽습니다. 문서와 코드가 어긋날 수
-            없습니다.
-          </li>
-          <li>
-            <b>기준 그림은 CI와 같은 환경에서.</b> 글꼴 · 운영체제 차이로 화면 비교가 흔들리지 않게 도커 이미지에서
-            만듭니다.
-          </li>
-          <li>
-            <b>lint는 범위를 좁게.</b> 처음엔 너비 값까지 막아 테스트에서 걸렸습니다. 색 · 글자 크기 · 둥글기만 막도록
-            좁혔고, 이 저장소에 걸자 예시 코드 한 곳을 바로 잡아냈습니다.
-          </li>
-        </ul>
-      </Section>
-      <Section id="stack" title="기술">
-        <p>React 19 · TypeScript · Vite · shadcn registry · ESLint(직접 만든 규칙) · Playwright · GitHub Actions · GitHub Pages</p>
+      <PageHead section={STORY} title="만든 과정" />
+      <dl className="parts story-intro">
+        <dt>회사에서 한 일</dt>
+        <dd>
+          제품 4개가 함께 쓰는 UI 키트를 2개월 동안 만들었습니다. 개발은 혼자 맡아, 기획 목업을 컴포넌트와 레지스트리로
+          옮기고 자동 검사와 AI 안내까지 만들었습니다.
+        </dd>
+        <dt>이 사이트</dt>
+        <dd>
+          그 코드는 회사 것이라 공개할 수 없어서, 같은 구조를 처음부터 다시 만든 것입니다. 회사 코드와 디자인은 들어
+          있지 않습니다.
+        </dd>
+      </dl>
+
+      <Section id="map" title="한 장으로 보는 구조">
+        <div className="flow-map">
+          <div className="flow-node">
+            토큰과 CSS<code>lumen.css</code>
+          </div>
+          <i />
+          <div className="flow-node">
+            컴포넌트 {COMPONENTS.length}개<code>shadcn props</code>
+          </div>
+          <i />
+          <div className="flow-node">
+            레지스트리<code>registry.json</code>
+          </div>
+          <i />
+          <div className="flow-pair">
+            <div className="flow-node">
+              팀원<code>shadcn add</code>
+            </div>
+            <div className="flow-node">
+              AI<code>스킬 · rules.md</code>
+            </div>
+          </div>
+          <i />
+          <div className="flow-node flow-node--end">
+            같은 화면<code>lint · 화면 비교</code>
+          </div>
+        </div>
         <p>
-          소스와 커밋 기록은 <a href={REPO_URL}>GitHub</a>에 있습니다.
+          모양은 CSS 한 파일이 정하고, 컴포넌트는 레지스트리로 나갑니다. 팀원은 명령으로 받고 AI는 스킬로 읽지만, 둘 다
+          같은 규칙 파일을 보고 같은 검사를 통과해야 합니다.
+        </p>
+      </Section>
+
+      <Section id="problems" title="문제, 한 일, 확인">
+        <div className="evidence">
+          <div className="evidence__head">
+            <span>문제</span>
+            <span>한 일</span>
+            <span>눌러서 확인</span>
+          </div>
+          <div>
+            <p>제품마다 같은 부품을 따로 만들어 모양과 동작이 조금씩 달랐습니다.</p>
+            <p>한 저장소에서 레지스트리로 배포합니다. 색은 값 세 개(색상 · 진하기 · 둥글기)에서 계산해 디자인을 값으로 바꿉니다.</p>
+            <div>
+              <Proof on="화면에서" links={[["첫 화면에서 바퀴 돌리기", "#/"]]} />
+              <Proof on="코드에서" links={[["registry.json", FILE("registry.json")], ["lumen.css", FILE("src/styles/lumen.css")]]} />
+            </div>
+          </div>
+          <div>
+            <p>AI로 화면을 짜는 일이 늘었지만, AI는 팀의 부품과 규칙을 몰라 임의의 색과 크기를 썼습니다.</p>
+            <p>Claude Code 스킬을 배포하고, 사람과 AI가 같은 규칙 파일을 보게 했습니다. 토큰 밖의 색과 글자 크기는 직접 만든 lint 규칙이 막습니다.</p>
+            <div>
+              <Proof on="화면에서" links={[["AI로 시작", "#/ai"], ["화면 규칙", "#/rules"]]} />
+              <Proof on="코드에서" links={[["ai/SKILL.md", FILE("ai/SKILL.md")], [`lint 테스트 ${LINT_CASES}건`, FILE("lint/eslint.lumen.test.mjs")]]} />
+            </div>
+          </div>
+          <div>
+            <p>디자인을 바꾸면 무엇이 깨졌는지 사람이 눈으로 찾아야 했습니다.</p>
+            <p>모든 예시를 디자인 {Object.keys(DESIGNS).length}종과 밝은 · 어두운 테마로 찍어 견줍니다. 하나라도 달라지면 배포가 멈춥니다.</p>
+            <div>
+              <Proof
+                on="코드에서"
+                links={[
+                  [`기준 그림 ${SHOTS}장`, `${REPO_URL}/tree/main/tests/visual.spec.ts-snapshots`],
+                  ["CI 실행 기록", `${REPO_URL}/actions`],
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="decisions" title="결정 기록">
+        <div className="decisions">
+          {[
+            {
+              title: "브라우저 기본 요소 위에 짓기",
+              drop: "동작 라이브러리로 전부 감싸기",
+              why: "대화상자는 dialog, 접기는 details, 라디오 · 슬라이더는 input. 키보드 · 포커스 · 폼 동작을 다시 만들지 않습니다.",
+              result: `컴포넌트 ${COMPONENTS.length}개의 런타임 의존성이 둘(clsx, tailwind-merge)뿐입니다.`,
+            },
+            {
+              title: "치수선은 그리지 않고 잰다",
+              drop: "미리 그려 둔 그림",
+              why: "그림은 코드가 바뀌면 틀립니다. 화면의 실제 부품을 재고, 색은 토큰마다 실제 색을 계산해 견줍니다.",
+              result: "다이얼을 돌리면 도면의 값이 따라 바뀝니다.",
+            },
+            {
+              title: "기준 그림은 CI와 같은 환경에서",
+              drop: "내 컴퓨터에서 찍기",
+              why: "글꼴과 운영체제가 다르면 같은 화면도 다르게 찍힙니다. CI와 같은 도커 이미지에서 만듭니다.",
+              result: "다시 만들 때마다 두 번 돌려 흔들리지 않는지 확인합니다.",
+            },
+          ].map((d) => (
+            <div key={d.title}>
+              <h3>{d.title}</h3>
+              <dl>
+                <dt>버린 것</dt>
+                <dd>{d.drop}</dd>
+                <dt>이유</dt>
+                <dd>{d.why}</dd>
+                <dt>결과</dt>
+                <dd>{d.result}</dd>
+              </dl>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="fixes" title="틀렸던 것과 고친 것">
+        <div className="fixes">
+          <div className="fixes__head">
+            <span>무슨 일</span>
+            <span>어떻게 알았나</span>
+            <span>고친 것</span>
+          </div>
+          {[
+            ["lint 규칙이 너비 값까지 막았습니다.", "규칙을 쓰자마자 돌린 테스트가 실패했습니다.", "색 · 글자 크기 · 둥글기만 막도록 좁혔습니다. 이 저장소에 걸자 예시 코드 한 곳을 바로 잡아냈습니다."],
+            ["사이트가 통째로 하얗게 떴습니다.", "배포 전에 화면을 열어 확인하다 찾았습니다.", "예시 코드를 뽑는 부분이 여러 줄 import 를 못 읽던 것이라, 읽게 고쳤습니다."],
+            ["쇼케이스 오른쪽이 비어 보였습니다.", "틀과 내용의 너비를 재서 견주었습니다.", "새 클래스 이름이 기존 것과 겹쳐 스타일이 섞인 것이라, 이름을 바꿨습니다."],
+          ].map(([what, how, fix]) => (
+            <div key={what}>
+              <p>{what}</p>
+              <p>{how}</p>
+              <p>{fix}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="with-ai" title="AI와 일한 방식">
+        <p>
+          이 공개판은 Claude Code와 함께 하루 동안 만들었습니다. 무엇을 만들지와 방향은 제가 정했고(구조와 디자인 방향을
+          여러 번 바꿨습니다), 구현은 AI와 나눠 했습니다. 저는 결과를 보고 틀린 곳을 짚었습니다.
+        </p>
+        <p>
+          구조는 회사에서 직접 만든 키트의 것을 따랐습니다. 이 키트가 풀려는 문제, 곧 AI가 팀의 규칙대로 화면을 짜게 하는
+          일을 그대로 겪으며 만든 셈입니다.
+        </p>
+      </Section>
+
+      <Section id="contact" title="기술과 연락">
+        <p>React 19, TypeScript, Vite, shadcn registry, ESLint(직접 만든 규칙), Playwright, GitHub Actions, GitHub Pages</p>
+        <p className="contact">
+          <a className="quiet-link" href={REPO_URL}>
+            GitHub 저장소
+          </a>
+          <a className="quiet-link" href={`${REPO_URL}/commits/main`}>
+            커밋 기록
+          </a>
         </p>
       </Section>
     </>

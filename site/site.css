@@ -1043,6 +1043,163 @@ h1 {
   font-size: 19px;
 }
 
+/* 만든 과정 */
+.story-intro {
+  margin-top: 28px;
+}
+.flow-map {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 24px 18px;
+  border: 1.5px solid var(--lm-fg);
+  border-radius: 6px;
+  background-color: var(--lm-surface);
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--lm-primary), transparent 90%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
+}
+.flow-node {
+  display: grid;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1.5px solid var(--lm-primary);
+  border-radius: var(--lm-radius);
+  background: var(--lm-surface);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+.flow-node code {
+  padding: 0;
+  background: none;
+  color: var(--lm-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.flow-node--end {
+  background: var(--lm-primary);
+  color: var(--lm-primary-fg);
+}
+.flow-node--end code {
+  color: inherit;
+  opacity: 0.8;
+}
+.flow-pair {
+  display: grid;
+  gap: 8px;
+}
+/* 화살표 */
+.flow-map > i {
+  position: relative;
+  height: 1.5px;
+  background: var(--lm-primary);
+}
+.flow-map > i::after {
+  content: "";
+  position: absolute;
+  top: -3.5px;
+  right: 0;
+  border: 4px solid transparent;
+  border-right: 0;
+  border-left-color: var(--lm-primary);
+}
+.evidence > div,
+.fixes > div {
+  display: grid;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--lm-border);
+}
+.evidence > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+}
+.fixes > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.evidence > .evidence__head,
+.fixes > .fixes__head {
+  padding: 0 0 8px;
+  border: 0;
+  color: var(--lm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.evidence p,
+.fixes p {
+  margin: 0 !important;
+}
+.evidence p:first-child,
+.fixes p:first-child {
+  font-weight: 600;
+}
+.evidence p + p,
+.fixes p + p {
+  color: var(--site-ink-2);
+}
+.proof {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.proof + .proof {
+  margin-top: 10px;
+}
+.proof small {
+  color: var(--lm-muted);
+  font-size: 12px;
+}
+.proof a {
+  color: var(--lm-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--lm-primary), transparent 60%);
+  text-underline-offset: 3px;
+}
+.proof a:hover {
+  text-decoration-color: var(--lm-primary);
+}
+.decisions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.decisions > div {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--lm-surface);
+  box-shadow: inset 0 0 0 1px var(--lm-border);
+}
+.decisions h3 {
+  margin: 0 0 12px !important;
+  font-size: 15px !important;
+}
+.decisions dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 14px;
+}
+.decisions dt {
+  margin-top: 8px;
+  color: var(--lm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.decisions dd {
+  margin: 0;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
 /* 기초 */
 .dial-panel {
   display: grid;
@@ -1601,8 +1758,41 @@ h1 {
   .team,
   .start-paths,
   .design-cards,
-  .dial-panel {
+  .dial-panel,
+  .decisions,
+  .evidence > div,
+  .fixes > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .evidence > div,
+  .fixes > div {
+    gap: 8px;
+  }
+  .evidence__head,
+  .fixes__head {
+    display: none !important;
+  }
+  .flow-map {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 6px;
+  }
+  .flow-node,
+  .flow-pair {
+    width: 100%;
+    max-width: 260px;
+  }
+  .flow-map > i {
+    width: 1.5px;
+    height: 16px;
+  }
+  .flow-map > i::after {
+    top: auto;
+    right: -3.25px;
+    bottom: 0;
+    border: 4px solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--lm-primary);
   }
   .inventory {
     grid-template-columns: repeat(2, minmax(0, 1fr));
