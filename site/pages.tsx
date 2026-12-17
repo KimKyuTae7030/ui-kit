@@ -808,13 +808,8 @@ export function Story() {
         </p>
       </Section>
 
-      <Section id="contact" title="기술과 연락">
+      <Section id="stack" title="기술">
         <p>React 19, TypeScript, Vite, shadcn registry, ESLint(직접 만든 규칙), Playwright, GitHub Actions, GitHub Pages</p>
-        <p className="contact">
-          <a className="quiet-link" href={REPO_URL}>
-            GitHub 저장소
-          </a>
-        </p>
       </Section>
     </>
   );

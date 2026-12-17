@@ -1194,11 +1194,6 @@ h1 {
 .decisions dd {
   margin: 0;
 }
-.contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
 
 /* 기초 */
 .dial-panel {
