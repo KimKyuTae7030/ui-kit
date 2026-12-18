@@ -662,6 +662,29 @@ code,
   margin-top: 0;
 }
 
+/* AI 규칙 — 고르기 표 찾기 */
+.pick-search {
+  max-width: 420px;
+  margin-block: 4px 16px;
+}
+.pick-full a {
+  text-decoration: none;
+}
+.pick-full a code {
+  color: var(--lm-primary);
+  font-weight: 600;
+}
+.pick-full a:hover code {
+  text-decoration: underline;
+}
+.pick-full__avoid,
+.pick-full__avoid a code {
+  color: var(--lm-muted);
+}
+.article .pick-empty {
+  color: var(--lm-muted);
+}
+
 /* 컴포넌트 페이지 — 언제 쓰나 (AI 고르기 표에서) */
 .when {
   display: grid;

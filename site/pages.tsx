@@ -1,4 +1,5 @@
 import RULES from "../ai/rules.md?raw";
+import SKILL from "../ai/SKILL.md?raw";
 import LINT_TEST from "../lint/eslint.lumen.test.mjs?raw";
 
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -18,6 +20,7 @@ import {
   CHANGES,
   COLOR_TOKENS,
   COMPONENTS,
+  componentIn,
   type Design,
   DESIGNS,
   type Doc,
@@ -52,6 +55,7 @@ import {
 const section = (id: string) => SECTIONS.find((s) => s.id === id)!;
 const START = section("start");
 const FOUNDATIONS = section("foundations");
+const AI = section("ai");
 const COMPONENTS_SECTION = section("components");
 const CHANGELOG = section("changelog");
 const STORY = section("story");
@@ -422,13 +426,130 @@ export function Tokens() {
 export function Rules() {
   return (
     <>
-      <PageHead section={FOUNDATIONS} title="화면 규칙">
+      <PageHead section={AI} title="화면 규칙">
         <p className="lead">
           사람과 AI가 같은 규칙으로 화면을 짭니다. 이 글은 AI 안내 스킬에 들어가는 <code>rules.md</code> 와 같은
           파일입니다. <Badge variant="outline">lint</Badge> 가 붙은 규칙은 검사가 막습니다.
         </p>
       </PageHead>
       <Markdown source={RULES.replace(/^# .+\n+.+\n/, "")} />
+    </>
+  );
+}
+
+/* ───────── AI 규칙 ───────── */
+
+// ai/SKILL.md 를 ## 마다 나눠 그대로 보인다 — 고르기 표만 찾기 칸과 컴포넌트 링크를 붙여 따로 그린다
+const SKILL_SECTIONS = SKILL.split(/\n## /)
+  .slice(1)
+  .map((part) => {
+    const [title, ...body] = part.split("\n");
+    return { title: title.trim(), body: body.join("\n") };
+  });
+
+// 칸의 첫 영어 낱말이 컴포넌트면 그 문서로 잇는다 — "AlertDialog 와 destructive 동작" → [AlertDialog] 와 destructive 동작
+function Linked({ cell }: { cell: string }) {
+  return (
+    <>
+      {cell.split(/(, )/).map((part, i) => {
+        const doc = componentIn(part);
+        const word = part.match(/^[A-Za-z]+(\(\))?/)?.[0];
+        return doc && word ? (
+          <span key={i}>
+            <a href={`#/c/${doc.name}`}>
+              <code>{word}</code>
+            </a>
+            {part.slice(word.length)}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        );
+      })}
+    </>
+  );
+}
+
+function PickTable() {
+  const [query, setQuery] = useState("");
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = PICKS.filter((p) => {
+    const text = [p.want, p.use, p.avoid, p.useDoc?.title, ...p.avoidDocs.map((d) => d.title)].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+  return (
+    <>
+      <InputGroup className="pick-search">
+        <InputGroupAddon>
+          <Icon name="search" />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="하고 싶은 것이나 컴포넌트 — 예: 설정, 스위치"
+          aria-label="고르기 표에서 찾기"
+        />
+      </InputGroup>
+      <Table className="pick-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>하고 싶은 것</TableHead>
+            <TableHead>쓸 것</TableHead>
+            <TableHead>쓰지 않을 것</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((p) => (
+            <TableRow key={p.want}>
+              <TableCell>{p.want}</TableCell>
+              <TableCell>
+                <Linked cell={p.use} />
+              </TableCell>
+              <TableCell className="pick-full__avoid">
+                <Linked cell={p.avoid} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {rows.length === 0 && <p className="pick-empty">맞는 줄이 없습니다.</p>}
+    </>
+  );
+}
+
+export function AiRules() {
+  return (
+    <>
+      <PageHead section={AI} title="AI 규칙">
+        <p className="lead">
+          AI에게 화면을 맡길 때 키트와 함께 주는 안내입니다. Claude Code 스킬로 설치되어 AI가 읽고, 팀원도 이 페이지에서 같은
+          글을 봅니다. 아래는 <code>ai/SKILL.md</code> 를 그대로 보인 것입니다.
+        </p>
+        <div className="head-row">
+          <a className="quiet-link" href="#/start">
+            AI와 함께 시작하기
+          </a>
+          <a className="quiet-link" href={FILE("ai/SKILL.md")}>
+            원본 SKILL.md
+          </a>
+        </div>
+      </PageHead>
+      {SKILL_SECTIONS.map(({ title, body }) =>
+        title.includes("고르기") ? (
+          <Section key={title} id="picks" title={title}>
+            <p>
+              무엇을 만들 때 어떤 부품을 쓰고, 비슷한 것 중 무엇을 쓰지 않을지 {PICKS.length}가지 경우로 정한 표입니다. 컴포넌트
+              문서의 ‘언제 쓰나’도 이 표에서 나옵니다.
+            </p>
+            <Markdown source={body.replace(/^\|.*$/gm, "")} />
+            <PickTable />
+          </Section>
+        ) : (
+          <Section key={title} id={title.replace(/\s+/g, "-")} title={title}>
+            <Markdown source={body} />
+          </Section>
+        ),
+      )}
     </>
   );
 }
@@ -524,7 +645,7 @@ function WhenToUse({ doc }: { doc: Doc }) {
         )}
       </div>
       <p className="when__src">
-        AI도 같은 기준으로 고릅니다 — <a href={FILE("ai/SKILL.md")}>ai/SKILL.md</a> 의 고르기 표에서 가져왔습니다.
+        AI도 같은 기준으로 고릅니다 — <a href="#/ai">AI 규칙</a>의 고르기 표(<code>ai/SKILL.md</code>)에서 가져왔습니다.
       </p>
     </Section>
   );

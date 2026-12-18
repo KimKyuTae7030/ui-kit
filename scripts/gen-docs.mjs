@@ -41,6 +41,7 @@ const llms = [
   `- [시작하기 — AI와 함께](${site}#/start)`,
   `- [시작하기 — 직접](${site}#/start/manual)`,
   `- [만든 과정](${site}#/story)`,
+  `- [AI 규칙 — 순서 · 고르기 표 · lint](${site}#/ai)`,
   `- [화면 규칙](${site}#/rules)`,
   `- [토큰](${site}#/tokens)`,
   `- [변경 이력](${site}#/changelog)`,

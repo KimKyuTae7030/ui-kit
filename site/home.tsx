@@ -9,7 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { Parts } from "./anatomy";
 import { CATEGORIES, COLOR_TOKENS, COMPONENTS, DESIGNS, INSTALL, PICKS, REPO_URL, SHOTS } from "./kit";
-import { FILE, LINT_CASES } from "./pages";
+import { LINT_CASES } from "./pages";
 import { Showcase } from "./showcase";
 import { CodeBlock, DocFooter, go, LookBar } from "./ui";
 
@@ -197,7 +197,7 @@ function How() {
       <HowRow
         no="02 규칙"
         title="AI가 읽는 규칙을 팀원도 같이 읽습니다"
-        link={["고르기 표 전체 보기", FILE("ai/SKILL.md")]}
+        link={["AI 규칙 전체 보기", "#/ai"]}
         art={
           <>
             <div className="how-art__cap">

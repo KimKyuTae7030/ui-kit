@@ -50,3 +50,16 @@ test("컴포넌트 페이지 · 언제 쓰나는 AI 고르기 표에서 나온�
   await when.getByRole("link", { name: "체크박스" }).click();
   await expect(page).toHaveURL(/#\/c\/checkbox$/);
 });
+
+// AI 규칙 — 고르기 표는 ai/SKILL.md 그대로. 모든 줄의 ‘쓸 것’이 컴포넌트 문서로 이어지고(표를 고쳐도 이름이 맞는지), 찾으면 줄어든다
+test("AI 규칙 · 고르기 표의 쓸 것은 모두 컴포넌트 문서로 이어진다", async ({ page }) => {
+  await page.goto("/#/ai");
+  const rows = page.locator(".pick-full tbody tr");
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(20);
+  await expect(page.locator(".pick-full tbody td:nth-child(2) a")).toHaveCount(count);
+  await page.getByRole("searchbox", { name: "고르기 표에서 찾기" }).fill("확인");
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole("link", { name: "AlertDialog" }).click();
+  await expect(page).toHaveURL(/#\/c\/alert-dialog$/);
+});

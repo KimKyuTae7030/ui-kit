@@ -18,6 +18,7 @@ import {
   DesignPage,
   NotFound,
   Request,
+  AiRules,
   Rules,
   Start,
   Story,
@@ -30,7 +31,7 @@ import { applyLook, CopyButton, DocFooter, go, Icon, type Look, lookOf, Prefs, T
 const query = new URLSearchParams(location.search);
 const saved = (key: string) => query.get(key) ?? localStorage.getItem(`lumen-${key}`);
 // 합치기 전 주소로 들어와도 새 페이지로 잇는다
-const MOVED: Record<string, string> = { intro: "story", ai: "start", install: "start/manual" };
+const MOVED: Record<string, string> = { intro: "story", install: "start/manual" }; // ai 는 이제 AI 규칙 페이지
 const readPath = () => {
   const path = location.hash.replace(/^#\/?/, "");
   return MOVED[path] ?? path;
@@ -41,6 +42,7 @@ const PAGES: Record<string, ComponentType> = {
   request: Request,
   design: DesignPage,
   tokens: Tokens,
+  ai: AiRules,
   rules: Rules,
   components: ComponentsIndex,
   changelog: Changelog,

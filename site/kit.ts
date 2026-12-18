@@ -128,7 +128,6 @@ export const SECTIONS: Section[] = [
     pages: [
       { path: "design", title: "디자인 · 테마" },
       { path: "tokens", title: "토큰" },
-      { path: "rules", title: "화면 규칙" },
     ],
   },
   {
@@ -137,6 +136,15 @@ export const SECTIONS: Section[] = [
     pages: [
       { path: "components", title: "전체 보기" },
       ...COMPONENTS.map((c) => ({ path: `c/${c.name}`, title: c.title, group: c.category })),
+    ],
+  },
+  // AI가 읽는 파일(ai/SKILL.md · ai/rules.md)을 사람도 여기서 읽는다
+  {
+    id: "ai",
+    label: "AI 규칙",
+    pages: [
+      { path: "ai", title: "AI 규칙" },
+      { path: "rules", title: "화면 규칙" },
     ],
   },
   { id: "changelog", label: "변경 이력", pages: [{ path: "changelog", title: "변경 이력" }] },
@@ -178,7 +186,7 @@ export const SHOTS = (COMPONENTS.reduce((n, c) => n + c.examples.length, 0) + 1)
 
 // AI 고르기 표(ai/SKILL.md) — 첫 화면과 컴포넌트 페이지의 ‘언제 쓰나’가 AI와 같은 표를 읽는다.
 // 칸의 첫 영어 낱말을 컴포넌트 이름에 맞춘다 (가장 길게 맞는 것 — AlertDialog 를 Alert 로, CommandDialog 는 Command 로)
-const componentIn = (cell: string) => {
+export const componentIn = (cell: string) => {
   const word = cell.trim().match(/^[A-Za-z]+/)?.[0].toLowerCase();
   if (!word) return undefined;
   return COMPONENTS.filter((c) => word.startsWith(c.en.replace(/\s/g, "").toLowerCase())).sort((a, b) => b.en.length - a.en.length)[0];
