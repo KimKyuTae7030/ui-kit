@@ -23,7 +23,8 @@ for (const design of ["lumen", "warm", "mono"]) {
     test(`쇼케이스 · ${design} · ${theme}`, async ({ page }) => {
       await page.goto(`/?design=${design}&theme=${theme}#/`);
       // 쇼케이스가 든 구역만 남기고 찍는다 — 위쪽 내용의 높이가 소수점으로 바뀌면 쇼케이스가 반 픽셀 어긋나 글자 가장자리가 달라진다
-      await page.addStyleTag({ content: ".home > :not(.scenes) { display: none; }" });
+      // 무대는 붙이지 않고 찍는다 — 붙은(sticky) 요소는 따로 그려져서, 소수점 위치의 글자와 표 줄이 찍을 때마다 1픽셀씩 갈렸다
+      await page.addStyleTag({ content: ".home > :not(.scenes) { display: none; } .scene-sticky { position: static; }" });
       await expect(page.locator(".app")).toHaveScreenshot(`showcase-${design}-${theme}.png`);
     });
   }
