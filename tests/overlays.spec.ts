@@ -23,19 +23,26 @@ test("드롭다운 메뉴 · 첫 항목에 포커스, 화살표로 옮기고 Esc
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  // 버튼에서 ↓ 로도 연다
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator('[role="menu"]:popover-open').getByRole("menuitem", { name: "이름 바꾸기" })).toBeFocused();
 });
 
 test("선택 · ↓ 와 Enter 로 고르면 닫히고 버튼에 고른 이름이 보인다", async ({ page }) => {
   await page.goto("/#/c/select");
   const trigger = stage(page, "groups").getByRole("combobox");
   await expect(trigger).toHaveText("프로젝트 고르기");
-  await trigger.click();
+  await trigger.focus();
+  await page.keyboard.press("ArrowDown"); // 버튼에서 ↓ — 열고 첫 항목으로
   await expect(page.getByRole("option", { name: "디자인 시스템" }).last()).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(trigger).toHaveText("웹 앱");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
+  // 다시 열면 고른 항목에 포커스
+  await trigger.click();
+  await expect(page.getByRole("option", { name: "웹 앱" }).last()).toBeFocused();
 });
 
 test("콤보박스 · 입력으로 거르고 Enter 로 고른다", async ({ page }) => {

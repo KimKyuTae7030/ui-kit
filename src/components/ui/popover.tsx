@@ -54,6 +54,7 @@ export function PopoverTrigger({
   asChild,
   children,
   style,
+  onKeyDown,
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const popover = usePopover();
@@ -64,6 +65,15 @@ export function PopoverTrigger({
     "data-slot": "popover-trigger",
     "data-lm-anchor": "",
     ...props,
+    // 메뉴 · 목록은 버튼에서 ↑ ↓ 로도 연다 — 그 자리에서 열고 포커스를 옮긴다(열림 알림을 기다리지 않는다)
+    onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      onKeyDown?.(e);
+      const content = document.getElementById(popover.id);
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !content?.matches('[role="menu"], [role="listbox"]')) return;
+      e.preventDefault();
+      if (!popover.inline && !content.matches(":popover-open")) content.showPopover();
+      (content.querySelector<HTMLElement>('[aria-selected="true"]') ?? content.querySelector<HTMLElement>(":is([role=menuitem], [role=option]):not(:disabled)"))?.focus();
+    },
   };
   if (asChild && React.isValidElement<React.ComponentProps<"button">>(children)) {
     return React.cloneElement(children, { ...own, style: { ...children.props.style, ...popover.anchor, ...style } });

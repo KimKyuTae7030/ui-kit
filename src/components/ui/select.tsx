@@ -66,14 +66,7 @@ export function Select({
   );
 }
 
-export function SelectTrigger({
-  className,
-  size = "default",
-  children,
-  onKeyDown,
-  ...props
-}: React.ComponentProps<"button"> & { size?: "default" | "sm" }) {
-  const popover = usePopover();
+export function SelectTrigger({ className, size = "default", ...props }: React.ComponentProps<"button"> & { size?: "default" | "sm" }) {
   const select = useSelect();
   return (
     <PopoverTrigger
@@ -83,18 +76,8 @@ export function SelectTrigger({
       data-size={size}
       data-slot="select-trigger"
       className={cn("lm-select-trigger", className)}
-      // 닫힌 채로 ↑ ↓ 를 누르면 연다 — 기본 select 와 같다
-      onKeyDown={(e) => {
-        onKeyDown?.(e);
-        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !popover.open) {
-          e.preventDefault();
-          popover.setOpen(true);
-        }
-      }}
       {...props}
-    >
-      {children}
-    </PopoverTrigger>
+    />
   );
 }
 
