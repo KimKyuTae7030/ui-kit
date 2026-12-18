@@ -152,8 +152,8 @@ export function Anatomy({ children, scale = 1, className = "" }: { children: Rea
   );
 }
 
-// 부품 이름표 — 안에서 data-part 가 붙은 부품마다 이름을 달고 그 문서로 잇는다
-export function Parts({ show, children }: { show: boolean; children: ReactNode }) {
+// 부품 이름 — 안에서 data-part 가 붙은 부품마다 점선을 두르고, 코드에서 쓰는 이름(InputGroup)을 달아 그 문서로 잇는다
+export function Parts({ show, only, children }: { show: boolean; only?: string[]; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const { look, dark } = usePrefs();
   const [clicks, setClicks] = useState(0); // 탭을 누르면 안의 배치가 바뀌니 다시 잰다
@@ -166,17 +166,25 @@ export function Parts({ show, children }: { show: boolean; children: ReactNode }
       const doc = COMPONENTS.filter((c) => slot === c.name || slot.startsWith(`${c.name}-`)).sort((a, b) => b.name.length - a.name.length)[0];
       const rect = el.getBoundingClientRect();
       // 좁은 무대에서는 옆 칸이 숨는다 — 보이지 않는 부품(너비 0)에는 달지 않는다
-      return doc && rect.width ? [{ name: doc.name, title: doc.title, x: rect.left - box.left, y: rect.top - box.top }] : [];
+      if (!doc || !rect.width || (only && !only.includes(doc.name))) return [];
+      const code = doc.name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase()); // input-group → InputGroup
+      return [{ name: doc.name, title: doc.title, code, x: rect.left - box.left, y: rect.top - box.top, w: rect.width, h: rect.height }];
     });
-  }, [look, dark, show, clicks]);
+  }, [look, dark, show, only, clicks]);
 
   return (
     <div ref={root} className="part-map" onClickCapture={() => setClicks((n) => n + 1)}>
       {children}
       {show &&
         tags?.map((tag) => (
-          <a key={tag.name} className="part-tag" href={`#/c/${tag.name}`} style={{ left: tag.x, top: tag.y }}>
-            {tag.title}
+          <a
+            key={tag.name}
+            className="part-tag"
+            href={`#/c/${tag.name}`}
+            aria-label={`${tag.code} — ${tag.title} 문서`}
+            style={{ left: tag.x, top: tag.y, width: tag.w, height: tag.h }}
+          >
+            <span>{tag.code}</span>
           </a>
         ))}
     </div>

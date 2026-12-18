@@ -1,4 +1,4 @@
-// 첫 화면 — 큰 문장 · 장면 넷(앱 화면 하나가 붙어 있고, 내리면 토큰 → 부품 → AI → 검사로 바뀐다) · 컴포넌트 미리보기 카드 · 만든 과정
+// 첫 화면 — 첫 문장과 앱 화면을 나란히(앱은 붙어 있고, 내리면 토큰 → 부품 → AI → 검사로 바뀐다) · 컴포넌트 미리보기 카드 · 만든 과정
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,13 @@ const BASELINES = import.meta.glob<string>(
 const SHOT_ROWS = ["button-variants", "badge-variants", "switch-settings", "tabs-basic"];
 const THEMES = { light: "밝은 테마", dark: "어두운 테마" };
 const DESIGN_NAMES = Object.keys(DESIGNS) as (keyof typeof DESIGNS)[];
+// 첫 문장 옆에서는 이름을 몇 개만 — 다 다는 것은 ‘02 부품’에서
+const HERO_PARTS = ["input-group", "dropdown-menu", "button", "card", "badge", "switch"];
 
-function Hero() {
+// 첫 문장 — 장면의 첫 장. 오른쪽 앱 화면에는 처음부터 부품 이름이 달려 있다
+function Hero({ on }: { on: boolean }) {
   return (
-    <section className="hero wrap">
+    <header className="chapter hero" data-on={on || undefined}>
       <h1>
         AI도 팀의 규칙대로
         <br />
@@ -30,14 +33,23 @@ function Hero() {
         공개판입니다.
       </p>
       <div className="hero-actions">
-        <Button size="lg" onClick={() => go("story")}>
-          만든 과정 보기
-        </Button>
-        <Button size="lg" variant="outline" onClick={() => go("components")}>
+        <Button onClick={() => go("story")}>만든 과정 보기</Button>
+        <Button variant="outline" onClick={() => go("components")}>
           컴포넌트 {COMPONENTS.length}개
         </Button>
       </div>
-    </section>
+      <p className="hero-meta">
+        <span>
+          컴포넌트<b>{COMPONENTS.length}</b>
+        </span>
+        <span>
+          기준 그림<b>{SHOTS}</b>
+        </span>
+        <span>
+          추가 패키지<b>0</b>
+        </span>
+      </p>
+    </header>
   );
 }
 
@@ -51,9 +63,9 @@ function Chapter({ no, title, on, children }: { no: string; title: string; on: b
   );
 }
 
-// 장면 넷 — 앱 화면(무대)은 붙어 있고, 지나가는 장에 따라 같은 화면이 다르게 보인다
+// 장면 — 앱 화면(무대)은 붙어 있고, 지나가는 장(첫 문장 0, 01~04)에 따라 같은 화면이 다르게 보인다
 function Scenes() {
-  const [scene, setScene] = useState(1);
+  const [scene, setScene] = useState(0);
   const chapters = useRef<HTMLDivElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
 
@@ -62,9 +74,9 @@ function Scenes() {
     const stacked = matchMedia("(max-width: 1100px)");
     const sync = () => {
       const line = stacked.matches ? (sticky.current!.getBoundingClientRect().bottom + innerHeight) / 2 : innerHeight / 2;
-      let next = 1;
+      let next = 0;
       [...chapters.current!.children].forEach((chapter, i) => {
-        if (chapter.getBoundingClientRect().top <= line) next = i + 1;
+        if (chapter.getBoundingClientRect().top <= line) next = i;
       });
       setScene(next);
     };
@@ -78,15 +90,16 @@ function Scenes() {
   }, []);
 
   return (
-    <section className="band scenes">
+    <section className="scenes">
       <div className="scenes-inner">
         <div className="chapters" ref={chapters}>
+          <Hero on={scene === 0} />
           <Chapter no="01 토큰" title="값 세 개가 모양을 정합니다" on={scene === 1}>
             <p>색상 · 진하기 · 둥글기에서 모든 색과 모서리를 계산합니다. 바꾸면 이 화면과 페이지 전체가 함께 바뀝니다.</p>
             <LookBar />
           </Chapter>
           <Chapter no="02 부품" title="그림이 아니라 실제 부품" on={scene === 2}>
-            <p>이 화면은 키트 컴포넌트만으로 짰습니다. 이름표를 누르면 그 부품의 문서로 갑니다.</p>
+            <p>이 화면은 키트 컴포넌트만으로 짰습니다. 점선 위의 이름을 누르면 그 부품의 문서로 갑니다.</p>
             <p>팀원은 레지스트리에서 소스 파일로 받습니다.</p>
             <code>{INSTALL}</code>
           </Chapter>
@@ -114,7 +127,7 @@ function Scenes() {
 
         <div className="scene-sticky" ref={sticky}>
           <div className="scene-stage" data-scene={scene}>
-            <Parts show={scene === 2}>
+            <Parts show={scene === 0 || scene === 2} only={scene === 0 ? HERO_PARTS : undefined}>
               <Showcase />
             </Parts>
             <div className="scene-over scene-over--ai" inert={scene !== 3}>
@@ -174,7 +187,7 @@ function Gallery() {
 
 function Closing() {
   return (
-    <section className="band closing">
+    <section className="closing">
       <div className="closing-inner wrap">
         <div>
           <small>만든 과정</small>
@@ -201,7 +214,6 @@ function Closing() {
 export function Home() {
   return (
     <div className="home">
-      <Hero />
       <Scenes />
       <Gallery />
       <Closing />

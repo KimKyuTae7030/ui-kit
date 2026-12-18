@@ -1,11 +1,13 @@
 /*
- * 문서 사이트 틀 — A안 '토큰 다이얼'.
- * 틀은 무채색, 색은 다이얼이 정한 미리보기에만. 테두리 · 장식은 정보가 있는 곳에만 둔다.
+ * 문서 사이트 틀 — '도면'. 그림자 대신 가는 선, 면은 거의 각지게, 숫자와 부품 이름은 고정폭 글꼴.
+ * 틀은 무채색, 색은 다이얼이 정한 강조와 미리보기에만. 테두리 · 장식은 정보가 있는 곳에만 둔다.
  */
 
 /* 틀도 키트 토큰으로 그린다 — 다이얼로 고른 색 · 둥글기가 페이지 전체에 번진다 (html 의 data-design) */
 :root {
   --site-ink-2: color-mix(in oklch, var(--lm-fg) 72%, var(--lm-muted));
+  --site-r: 4px; /* 문서 틀의 면 · 무대 — 키트 부품의 둥글기(--lm-radius)와 따로, 도면처럼 거의 각지게 */
+  --site-grid: color-mix(in oklch, var(--lm-fg) 5%, var(--lm-bg)); /* 첫 화면 모눈 */
 }
 
 *,
@@ -129,7 +131,7 @@ code,
 }
 .site-nav a {
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--site-r);
   color: var(--lm-muted);
   font-size: 14px;
   font-weight: 600;
@@ -160,8 +162,9 @@ code,
   height: 36px;
   padding: 0 8px 0 12px;
   border: 0;
-  border-radius: 9px;
-  background: var(--lm-subtle);
+  border-radius: var(--site-r);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-muted);
   font: 500 14px / 1 var(--lm-font);
   cursor: pointer;
@@ -171,7 +174,8 @@ code,
 }
 
 /* ───────── 첫 화면 ───────── */
-/* 밝은 구역과 어두운 구역이 번갈아 온다 — 큰 문장(밝음) → 장면 넷(어두움) → 컴포넌트(밝음) → 만든 과정(어두움) */
+/* 도면처럼 — 모눈 위에 첫 문장과 앱 화면(무대)을 나란히 두고, 내리면 같은 화면을 토큰 → 부품 → AI → 검사로 뜯어 본다.
+   그림자 · 어두운 띠 없이 가는 선으로 나누고, 숫자와 부품 이름은 고정폭 글꼴로 */
 .home {
   --pad: 32px;
   --header-h: 60px;
@@ -181,68 +185,22 @@ code,
   margin: 0 auto;
   padding-inline: var(--pad);
 }
-.hero {
-  padding-block: 88px 72px;
-}
-.hero h1 {
-  margin: 0;
-  font-size: clamp(40px, 6.2vw, 88px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1.06;
-}
-.hero-lead {
-  max-width: 620px;
-  margin: 28px 0 0;
-  color: var(--site-ink-2);
-  font-size: 19px;
-  line-height: 1.7;
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 12px;
-  margin-top: 36px;
-}
 
-/* 어두운 구역 — 밝은 테마에서는 글자색을 바탕으로 뒤집고, 어두운 테마에서는 한 단계 밝은 면으로 구분한다 */
-.band {
-  --band-bg: var(--lm-fg);
-  --band-fg: var(--lm-bg);
-  --band-muted: color-mix(in oklch, var(--lm-bg) 66%, var(--lm-fg));
-  --band-accent: color-mix(in oklch, var(--lm-primary) 50%, var(--lm-bg));
-  background: var(--band-bg);
-  color: var(--band-fg);
-}
-.dark .band {
-  --band-bg: var(--lm-subtle);
-  --band-fg: var(--lm-fg);
-  --band-muted: var(--lm-muted);
-  --band-accent: var(--lm-primary);
-}
-.band .quiet-link {
-  color: var(--band-fg);
-  text-decoration-color: var(--band-muted);
-}
-.band :not(pre) > code {
-  background: color-mix(in oklch, var(--band-fg) 14%, transparent);
-}
-.band .bubble {
-  margin: 0;
-  border-radius: 16px 16px 16px 4px;
-  background: var(--band-fg);
-  color: var(--band-bg);
-}
-
-/* 장면 넷 — 왼쪽으로 장이 지나가고, 오른쪽 앱 화면(무대)은 붙어 있다 */
+/* 장면 — 왼쪽으로 첫 문장과 장 넷이 지나가고, 오른쪽 앱 화면(무대)은 붙어 있다 */
 .scenes {
-  overflow: clip; /* 무대 그림자가 구역 밖으로 번지지 않게. clip 은 sticky 를 깨지 않는다 */
+  overflow: clip; /* 재단 표시가 구역 밖으로 나가지 않게. clip 은 sticky 를 깨지 않는다 */
+  border-bottom: 1px solid var(--lm-border);
+  background-image:
+    linear-gradient(var(--site-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--site-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: -1px -1px;
 }
 .scenes-inner {
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, clamp(340px, 30vw, 460px)) minmax(0, 1fr);
   align-items: start;
-  gap: 40px;
+  gap: 56px;
   max-width: 1440px;
   margin: 0 auto;
   padding-inline: var(--pad);
@@ -262,21 +220,58 @@ code,
 .chapter[data-on] {
   opacity: 1;
 }
+.hero {
+  min-height: calc(100svh - var(--header-h));
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 3.4vw, 48px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+}
+.hero-lead {
+  margin: 0;
+  color: var(--site-ink-2);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 4px 0 0;
+  color: var(--lm-muted);
+  font-size: 13px;
+}
+.hero-meta b {
+  margin-left: 6px;
+  color: var(--lm-fg);
+  font: 600 14px var(--lm-font-mono);
+}
 .chapter-no,
 .closing small {
-  color: var(--band-accent);
-  font: 700 13px / 1 var(--lm-font-mono);
+  color: var(--lm-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
 }
 .chapter h2 {
   margin: 0;
-  font-size: clamp(26px, 2.5vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 .chapter p {
   margin: 0;
-  color: var(--band-muted);
+  color: var(--site-ink-2);
   font-size: 16px;
 }
 .chapter .look-bar {
@@ -285,7 +280,7 @@ code,
 }
 .chapter .look-bar code {
   background: none;
-  color: var(--band-muted);
+  color: var(--lm-muted);
 }
 .ticks {
   display: grid;
@@ -293,12 +288,12 @@ code,
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--band-muted);
+  color: var(--site-ink-2);
 }
 .ticks li::before {
   content: "✓";
   margin-right: 8px;
-  color: var(--band-accent);
+  color: var(--lm-primary);
   font-weight: 700;
 }
 .scene-sticky {
@@ -307,13 +302,32 @@ code,
   top: calc(var(--header-h) + (100svh - var(--header-h) - var(--stage-h)) / 2); /* 머리줄 아래 남은 자리의 가운데 */
   margin-block: 48px;
 }
+/* 재단 표시 — 무대 모서리 바깥의 ㄱ자 선 */
+.scene-sticky::before,
+.scene-sticky::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--lm-fg);
+  pointer-events: none;
+}
+.scene-sticky::before {
+  top: -12px;
+  left: -12px;
+  border-width: 1px 0 0 1px;
+}
+.scene-sticky::after {
+  right: -12px;
+  bottom: -12px;
+  border-width: 0 1px 1px 0;
+}
 .scene-stage {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--band-fg) 16%, transparent),
-    0 40px 80px -32px oklch(0 0 0 / 0.6);
+  border-radius: var(--site-r);
+  background: var(--lm-surface);
+  box-shadow: 0 0 0 1px var(--lm-border);
   container-type: inline-size; /* 앱은 무대 너비에 맞춰 옆 칸을 접는다 (아래 쇼케이스 앱) */
 }
 .scene-stage .app {
@@ -329,8 +343,8 @@ code,
   justify-items: center;
   gap: 16px;
   padding: 24px;
-  background: oklch(0.16 0.01 var(--lm-hue) / 0.84);
-  color: oklch(0.96 0.005 var(--lm-hue));
+  background: color-mix(in oklch, var(--lm-bg), transparent 6%);
+  color: var(--lm-fg);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s, visibility 0.25s;
@@ -348,9 +362,10 @@ code,
 }
 .scene-over .result-canvas {
   width: min(380px, 100cqw - 48px);
+  background: var(--lm-surface);
 }
 .scene-over--shots {
-  background: oklch(0.16 0.01 var(--lm-hue));
+  background: var(--lm-bg);
 }
 .shots {
   display: grid;
@@ -360,17 +375,16 @@ code,
 }
 .shots b {
   grid-column: span 3;
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--lm-muted);
+  font: 600 12px var(--lm-font-mono);
   text-align: center;
-  opacity: 0.7;
 }
 .shots img {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 1;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.14);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--lm-border);
   object-fit: cover; /* 예시는 그림 가운데에 있다 */
 }
 
@@ -607,24 +621,34 @@ code,
   background: var(--lm-primary);
 }
 
+/* 부품 이름 — 부품을 점선으로 두르고 코드에서 쓰는 이름을 단다. 점선 안은 그대로 눌리고, 이름을 누르면 그 문서로 */
 .part-tag {
   position: absolute;
   z-index: 2;
-  padding: 2px 7px;
-  border-radius: 4px;
+  outline: 1px dashed var(--lm-primary);
+  outline-offset: 3px;
+  text-decoration: none;
+  pointer-events: none;
+}
+.part-tag span {
+  position: absolute;
+  top: -3px; /* 점선(3px 바깥) 위에 걸친다 — 도면의 범례처럼 */
+  left: 4px;
+  padding: 0 4px;
+  background: var(--lm-surface);
+  color: var(--lm-primary);
+  font: 500 11px / 1.3 var(--lm-font-mono);
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.part-tag:hover span,
+.part-tag:focus-visible span {
   background: var(--lm-primary);
   color: var(--lm-primary-fg);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.45;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 0 0 2px var(--lm-surface);
-  transform: translate(-8px, -60%);
 }
-.part-tag:hover {
-  background: var(--lm-fg);
-  color: var(--lm-bg);
+.part-tag:focus-visible {
+  outline-style: solid;
 }
 
 .bubble {
@@ -641,7 +665,7 @@ code,
 .result-canvas {
   max-width: 380px;
   padding: 24px;
-  border-radius: 16px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
@@ -657,7 +681,7 @@ code,
 
 /* 컴포넌트 미리보기 카드 — 카드는 전체 보기와 같은 것(.cards), 첫 화면에서는 이름만 */
 .gallery {
-  padding-block: 128px;
+  padding-block: 112px;
 }
 .big-head {
   display: grid;
@@ -669,15 +693,15 @@ code,
 .big-head h2,
 .closing h2 {
   margin: 0;
-  font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 .big-head p {
   margin: 0;
   color: var(--site-ink-2);
-  font-size: 17px;
+  font-size: 16px;
 }
 .gallery .component-card__text > span {
   display: none;
@@ -685,7 +709,8 @@ code,
 
 /* 만든 과정으로 맺음 */
 .closing {
-  padding-block: 112px;
+  padding-block: 96px;
+  border-top: 1px solid var(--lm-border);
 }
 .closing-inner {
   display: grid;
@@ -705,11 +730,11 @@ code,
   list-style: none;
 }
 .closing li {
-  padding: 4px 12px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--band-fg) 30%, transparent);
+  padding: 3px 10px;
+  border-radius: var(--site-r);
+  box-shadow: inset 0 0 0 1px var(--lm-border);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .home .doc-footer {
   margin-top: 0;
@@ -870,7 +895,7 @@ h1 {
   gap: 12px;
   min-height: 200px;
   padding: 40px 32px;
-  border-radius: 16px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
@@ -894,7 +919,7 @@ h1 {
 .codeblock {
   overflow: hidden;
   margin: 12px 0;
-  border-radius: 14px;
+  border-radius: var(--site-r);
   background: var(--lm-subtle);
 }
 .codeblock__bar {
@@ -943,15 +968,14 @@ h1 {
   justify-content: center;
   height: 150px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
-  transition: box-shadow 0.15s, transform 0.15s;
+  transition: box-shadow 0.15s;
 }
 .component-card:hover .thumb {
-  box-shadow: inset 0 0 0 1.5px var(--lm-primary), 0 12px 24px -12px oklch(0.45 var(--lm-chroma) var(--lm-hue) / 0.45);
-  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1.5px var(--lm-primary);
 }
 .thumb-inner {
   display: flex;
@@ -1066,7 +1090,7 @@ h1 {
   margin: 0 0 16px;
   padding: 16px 18px;
   overflow-x: auto;
-  border-radius: 12px;
+  border-radius: var(--site-r);
   background: var(--lm-subtle);
   font: 13px / 1.7 var(--lm-font-mono);
 }
@@ -1159,7 +1183,7 @@ h1 {
   display: grid;
   place-items: center;
   padding: 28px;
-  border-radius: 14px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
 }
@@ -1180,7 +1204,7 @@ h1 {
   gap: 2px;
   padding: 12px 14px;
   border: 1px dashed var(--lm-border);
-  border-radius: 12px;
+  border-radius: var(--site-r);
 }
 .files b {
   margin-bottom: 2px;
@@ -1327,7 +1351,7 @@ h1 {
 }
 .decisions > div {
   padding: 18px;
-  border-radius: 12px;
+  border-radius: var(--site-r);
   background: var(--lm-surface);
   box-shadow: inset 0 0 0 1px var(--lm-border);
 }
@@ -1359,12 +1383,12 @@ h1 {
   gap: 32px;
   margin-bottom: 16px;
   padding: 28px;
-  border-radius: 18px;
+  border-radius: var(--site-r);
   box-shadow: inset 0 0 0 1px var(--lm-border);
 }
 .dial-preview {
   padding: 24px;
-  border-radius: 14px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
@@ -1393,7 +1417,7 @@ h1 {
   justify-self: stretch;
   margin-bottom: 8px;
   padding: 20px 16px;
-  border-radius: 14px;
+  border-radius: var(--site-r);
   background: var(--lm-bg);
   box-shadow: inset 0 0 0 1px var(--lm-border);
   color: var(--lm-fg);
@@ -1771,6 +1795,14 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+  .chapters {
+    display: contents; /* 첫 문장 → 무대 → 장 넷 순서로 */
+  }
+  .hero {
+    order: -2;
+    min-height: 0;
+    padding-block: 48px 32px;
+  }
   .scene-sticky {
     --stage-h: 40svh;
     top: var(--header-h);
@@ -1778,7 +1810,12 @@ h1 {
     order: -1;
     margin: 0 calc(var(--pad) * -1);
     padding: 16px var(--pad);
-    background: var(--band-bg); /* 지나가는 장을 가린다 */
+    background: var(--lm-bg); /* 지나가는 장을 가린다 */
+    box-shadow: 0 1px 0 var(--lm-border);
+  }
+  .scene-sticky::before,
+  .scene-sticky::after {
+    display: none;
   }
   .chapter {
     min-height: 54svh;
@@ -1852,11 +1889,8 @@ h1 {
     --pad: 20px;
     --header-h: 98px; /* 머리줄이 두 줄(이름 54 + 메뉴 44) */
   }
-  .hero {
-    padding-block: 56px 48px;
-  }
   .hero-lead {
-    font-size: 17px;
+    font-size: 16px;
   }
   .gallery {
     padding-block: 80px;
