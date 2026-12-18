@@ -22,9 +22,23 @@ for (const design of ["lumen", "warm", "mono"]) {
 
     test(`쇼케이스 · ${design} · ${theme}`, async ({ page }) => {
       await page.goto(`/?design=${design}&theme=${theme}#/`);
-      // 쇼케이스만 남기고 찍는다 — 위쪽 내용의 높이가 소수점으로 바뀌면 쇼케이스가 반 픽셀 어긋나 글자 가장자리가 달라진다
-      await page.addStyleTag({ content: ".home > :not(.showcase-stage) { display: none; }" });
+      // 쇼케이스가 든 구역만 남기고 찍는다 — 위쪽 내용의 높이가 소수점으로 바뀌면 쇼케이스가 반 픽셀 어긋나 글자 가장자리가 달라진다
+      await page.addStyleTag({ content: ".home > :not(.scenes) { display: none; }" });
       await expect(page.locator(".app")).toHaveScreenshot(`showcase-${design}-${theme}.png`);
     });
   }
 }
+
+// 첫 화면의 앱 화면은 붙어 있고, 지나가는 장에 따라 장면이 바뀐다
+test("첫 화면 · 내리면 장면이 바뀐다", async ({ page }) => {
+  await page.goto("/#/");
+  const stage = page.locator(".scene-stage");
+  const center = (n: number) => page.locator(".chapter").nth(n).evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(stage).toHaveAttribute("data-scene", "1");
+  await center(1);
+  await expect(stage).toHaveAttribute("data-scene", "2");
+  await expect(page.locator(".part-tag").first()).toBeVisible(); // 02 부품 — 이름표
+  await center(3);
+  await expect(stage).toHaveAttribute("data-scene", "4");
+  await expect(page.locator(".shots img")).toHaveCount(24); // 04 검사 — 기준 그림
+});

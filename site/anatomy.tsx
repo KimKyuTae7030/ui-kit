@@ -164,7 +164,8 @@ export function Parts({ show, children }: { show: boolean; children: ReactNode }
       const slot = el.dataset.slot ?? "";
       const doc = COMPONENTS.find((c) => slot === c.name || slot.startsWith(`${c.name}-`));
       const rect = el.getBoundingClientRect();
-      return doc ? [{ name: doc.name, title: doc.title, x: rect.left - box.left, y: rect.top - box.top }] : [];
+      // 좁은 무대에서는 옆 칸이 숨는다 — 보이지 않는 부품(너비 0)에는 달지 않는다
+      return doc && rect.width ? [{ name: doc.name, title: doc.title, x: rect.left - box.left, y: rect.top - box.top }] : [];
     });
   }, [look, dark, show, clicks]);
 

@@ -171,136 +171,213 @@ code,
 }
 
 /* ───────── 첫 화면 ───────── */
+/* 밝은 구역과 어두운 구역이 번갈아 온다 — 큰 문장(밝음) → 장면 넷(어두움) → 컴포넌트(밝음) → 만든 과정(어두움) */
 .home {
+  --pad: 32px;
+  --header-h: 60px;
+}
+.wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding-inline: var(--pad);
 }
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
-  align-items: center;
-  gap: 56px;
-  padding: 64px 0 72px;
+  padding-block: 88px 72px;
 }
 .hero h1 {
   margin: 0;
-  font-size: 64px;
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
+  font-size: clamp(40px, 6.2vw, 88px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.06;
 }
 .hero-lead {
-  max-width: 540px;
-  margin: 24px 0 0;
+  max-width: 620px;
+  margin: 28px 0 0;
   color: var(--site-ink-2);
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.7;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 32px;
-}
-.hero-actions .quiet-link {
-  margin-left: 6px;
-}
-.caption {
-  margin: 0;
-  color: var(--lm-muted);
-  font-size: 13px;
+  gap: 10px 12px;
+  margin-top: 36px;
 }
 
-/* 두 길, 한 화면 — 팀원의 코드와 AI에게 한 부탁이 같은 화면으로 모인다 */
-.two-paths {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
+/* 어두운 구역 — 밝은 테마에서는 글자색을 바탕으로 뒤집고, 어두운 테마에서는 한 단계 밝은 면으로 구분한다 */
+.band {
+  --band-bg: var(--lm-fg);
+  --band-fg: var(--lm-bg);
+  --band-muted: color-mix(in oklch, var(--lm-bg) 66%, var(--lm-fg));
+  --band-accent: color-mix(in oklch, var(--lm-primary) 50%, var(--lm-bg));
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+.dark .band {
+  --band-bg: var(--lm-subtle);
+  --band-fg: var(--lm-fg);
+  --band-muted: var(--lm-muted);
+  --band-accent: var(--lm-primary);
+}
+.band .quiet-link {
+  color: var(--band-fg);
+  text-decoration-color: var(--band-muted);
+}
+.band :not(pre) > code {
+  background: color-mix(in oklch, var(--band-fg) 14%, transparent);
+}
+.band .bubble {
   margin: 0;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--band-fg);
+  color: var(--band-bg);
 }
-.path {
+
+/* 장면 넷 — 왼쪽으로 장이 지나가고, 오른쪽 앱 화면(무대)은 붙어 있다 */
+.scenes {
+  overflow: clip; /* 무대 그림자가 구역 밖으로 번지지 않게. clip 은 sticky 를 깨지 않는다 */
+}
+.scenes-inner {
   display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 16px 18px;
-  border: 1.5px solid var(--lm-primary);
-  border-radius: var(--lm-radius);
-  background: var(--lm-surface);
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: var(--pad);
 }
-.path small {
-  color: var(--lm-muted);
-  font-size: 12px;
+.chapters {
+  padding-bottom: 8svh; /* 마지막 장이 가운데 올 때까지 무대가 붙어 있게 */
+}
+.chapter {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  min-height: 80svh;
+  opacity: 0.35; /* 읽는 중인 장만 진하게 */
+  transition: opacity 0.25s;
+}
+.chapter[data-on] {
+  opacity: 1;
+}
+.chapter-no,
+.closing small {
+  color: var(--band-accent);
+  font: 700 13px / 1 var(--lm-font-mono);
+}
+.chapter h2 {
+  margin: 0;
+  font-size: clamp(26px, 2.5vw, 36px);
   font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
 }
-.path pre {
+.chapter p {
   margin: 0;
-  overflow-x: auto;
-  color: var(--site-ink-2);
-  font: 12.5px / 1.65 var(--lm-font-mono);
+  color: var(--band-muted);
+  font-size: 16px;
 }
-.path .bubble {
-  margin: 0;
-  padding: 9px 14px;
-  border-radius: 14px 14px 14px 4px;
-  font-size: 14px;
+.chapter .look-bar {
+  justify-content: flex-start;
+  white-space: nowrap; /* ‘내 값’이 두 줄로 꺾이지 않게 */
 }
-.path ul {
+.chapter .look-bar code {
+  background: none;
+  color: var(--band-muted);
+}
+.ticks {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--site-ink-2);
-  font-size: 13px;
+  color: var(--band-muted);
 }
-.path li::before {
+.ticks li::before {
   content: "✓";
   margin-right: 8px;
-  color: var(--lm-primary);
+  color: var(--band-accent);
   font-weight: 700;
 }
-.path-join {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 36px;
+.scene-sticky {
+  --stage-h: min(640px, calc(100svh - var(--header-h) - 64px));
+  position: sticky;
+  top: calc(var(--header-h) + (100svh - var(--header-h) - var(--stage-h)) / 2); /* 머리줄 아래 남은 자리의 가운데 */
+  margin-block: 48px;
 }
-.path-join path {
-  fill: none;
-  stroke: var(--lm-primary);
-  stroke-width: 1.5;
-}
-.path-result {
+.scene-stage {
   position: relative;
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 380px);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--band-fg) 16%, transparent),
+    0 40px 80px -32px oklch(0 0 0 / 0.6);
+  container-type: inline-size; /* 앱은 무대 너비에 맞춰 옆 칸을 접는다 (아래 쇼케이스 앱) */
 }
-.path-result .result-canvas {
-  max-width: none;
-  border: 1.5px solid var(--lm-primary);
-  box-shadow: none;
+.scene-stage .app {
+  height: var(--stage-h);
 }
-.path-result__tag {
+/* 무대 위에 덮는 장면 — 03 은 AI에게 부탁한 결과, 04 는 화면 비교의 기준 그림 */
+.scene-over {
   position: absolute;
-  top: -11px;
-  right: 16px;
-  z-index: 1;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--lm-primary);
-  color: var(--lm-primary-fg);
-  font-size: 12px;
-  font-weight: 700;
-}
-.two-paths figcaption {
+  inset: 0;
+  z-index: 3;
   display: grid;
-  grid-column: 1 / -1;
+  place-content: center;
   justify-items: center;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 16px;
+  padding: 24px;
+  background: oklch(0.16 0.01 var(--lm-hue) / 0.84);
+  color: oklch(0.96 0.005 var(--lm-hue));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
 }
+.scene-stage[data-scene="3"] .scene-over--ai,
+.scene-stage[data-scene="4"] .scene-over--shots {
+  opacity: 1;
+  visibility: visible;
+}
+.scene-over > p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.scene-over .result-canvas {
+  width: min(380px, 100cqw - 48px);
+}
+.scene-over--shots {
+  background: oklch(0.16 0.01 var(--lm-hue));
+}
+.shots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  width: min(940px, 100cqw - 48px);
+}
+.shots b {
+  grid-column: span 3;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0.7;
+}
+.shots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.14);
+  object-fit: cover; /* 예시는 그림 가운데에 있다 */
+}
+
+.part-map {
+  position: relative;
+}
+
 .look-bar {
   display: flex;
   flex-wrap: wrap;
@@ -530,105 +607,6 @@ code,
   background: var(--lm-primary);
 }
 
-/* 누가 · 무엇을 — 회사에서 한 일 → (다시 만듦) → 이 사이트. 만든 과정의 구조 그림과 같은 모양 */
-.who {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr) auto;
-  align-items: center;
-  margin-bottom: 72px;
-}
-.who-node {
-  display: grid;
-  gap: 6px;
-  padding: 16px 20px;
-  border: 1.5px solid var(--lm-primary);
-  border-radius: var(--lm-radius);
-  background: var(--lm-surface);
-}
-.who-node small {
-  color: var(--lm-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.who-node b {
-  font-size: 17px;
-  letter-spacing: -0.01em;
-}
-.who-node ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.who-node li {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--lm-primary-soft);
-  color: var(--lm-primary);
-  font-size: 12px;
-  font-weight: 600;
-}
-.who-node--end {
-  background: var(--lm-primary);
-  color: var(--lm-primary-fg);
-}
-.who-node--end small {
-  color: inherit;
-  opacity: 0.8;
-}
-.who-node--end li {
-  background: color-mix(in oklch, var(--lm-primary-fg), transparent 82%);
-  color: inherit;
-}
-.who-arrow {
-  position: relative;
-  height: 1.5px;
-  background: var(--lm-primary);
-}
-.who-arrow::after {
-  content: "";
-  position: absolute;
-  top: -3.5px;
-  right: 0;
-  border: 4px solid transparent;
-  border-right: 0;
-  border-left-color: var(--lm-primary);
-}
-.who-arrow span {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  color: var(--lm-primary);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.who > .lm-btn {
-  margin-left: 24px;
-}
-
-/* 쇼케이스 — 부품 이름표가 붙은 실제 화면 */
-.showcase-stage {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 128px;
-}
-.showcase-frame {
-  overflow-x: auto;
-  border-radius: 20px;
-  background: var(--lm-surface);
-  box-shadow:
-    0 0 0 1px var(--lm-border),
-    0 2px 6px oklch(0 0 0 / 0.05),
-    0 40px 80px -32px oklch(0.45 var(--lm-chroma) var(--lm-hue) / 0.35);
-}
-.part-map {
-  position: relative;
-  min-width: 1100px; /* 앱의 최소 너비 — 좁은 화면에서는 틀이 가로로 넘긴다 */
-}
 .part-tag {
   position: absolute;
   z-index: 2;
@@ -648,103 +626,7 @@ code,
   background: var(--lm-fg);
   color: var(--lm-bg);
 }
-.showcase-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
 
-/* 첫 화면 구획 */
-.block {
-  margin-bottom: 128px;
-}
-.block-head {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 32px;
-  align-items: end;
-  margin-bottom: 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--lm-border);
-}
-.block-head h2,
-.start-paths h2 {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-.block-head p {
-  margin: 0;
-  color: var(--site-ink-2);
-  font-size: 16px;
-}
-
-/* AI 흐름 — 실제 순서라 번호를 둔다 */
-.steps {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.steps > li {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-  padding: 28px 0;
-  counter-increment: step;
-}
-.steps > li + li {
-  border-top: 1px solid var(--lm-border);
-}
-.step-text {
-  position: relative;
-  padding-left: 44px;
-}
-.step-text::before {
-  content: counter(step);
-  position: absolute;
-  top: 1px;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--lm-fg);
-  color: var(--lm-bg);
-  font-size: 13px;
-  font-weight: 700;
-}
-.step-text h3 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  letter-spacing: -0.01em;
-}
-.step-text p {
-  margin: 0;
-  color: var(--lm-muted);
-}
-.step-art {
-  margin: 0;
-  padding: 18px 20px;
-  overflow-x: auto;
-  border-radius: 14px;
-  background: var(--lm-subtle);
-  font: 13px / 1.7 var(--lm-font-mono);
-  white-space: pre;
-}
-.step-art--live {
-  padding: 0;
-  background: none;
-  white-space: normal;
-}
 .bubble {
   width: fit-content;
   max-width: 100%;
@@ -755,20 +637,6 @@ code,
   color: var(--lm-bg);
   font: 500 15px / 1.5 var(--lm-font);
   white-space: normal;
-}
-.step-art:has(.bubble) {
-  background: none;
-  padding: 0;
-}
-.lint-art .del {
-  color: var(--lm-muted);
-  text-decoration: line-through;
-}
-.lint-art .err {
-  color: var(--lm-danger);
-}
-.lint-art .add {
-  font-weight: 600;
 }
 .result-canvas {
   max-width: 380px;
@@ -787,90 +655,65 @@ code,
   font-weight: 400;
 }
 
-.team {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
+/* 컴포넌트 미리보기 카드 — 카드는 전체 보기와 같은 것(.cards), 첫 화면에서는 이름만 */
+.gallery {
+  padding-block: 128px;
 }
-.team > div {
+.big-head {
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 32px;
+  margin-bottom: 48px;
 }
-.team h3 {
+.big-head h2,
+.closing h2 {
   margin: 0;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
-.team p {
+.big-head p {
   margin: 0;
   color: var(--site-ink-2);
+  font-size: 17px;
 }
-.team-code {
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.gallery .component-card__text > span {
+  display: none;
 }
 
-.inventory {
+/* 만든 과정으로 맺음 */
+.closing {
+  padding-block: 112px;
+}
+.closing-inner {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: 32px;
 }
-.inventory h3 {
-  margin: 0 0 12px;
-  color: var(--lm-muted);
-  font-size: 13px;
-  font-weight: 600;
+.closing h2 {
+  margin: 16px 0 28px;
 }
-.inventory ul {
-  display: grid;
+.closing ul {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.inventory li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.inventory a {
-  color: var(--lm-fg);
-  font-weight: 600;
-  text-decoration: none;
-}
-.inventory a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.inventory li span {
-  color: var(--lm-muted);
-  font-size: 12px;
-}
-
-.start-paths {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px;
-}
-.start-paths > div {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 12px;
-}
-.start-paths .codeblock {
-  justify-self: stretch;
-}
-.start-paths p {
-  margin: 0;
-  color: var(--site-ink-2);
-}
-.home-note {
-  margin: 0;
-  color: var(--lm-muted);
+.closing li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--band-fg) 30%, transparent);
   font-size: 13px;
+  font-weight: 600;
+}
+.home .doc-footer {
+  margin-top: 0;
+  border-top: 0;
 }
 
 /* ───────── 문서 ───────── */
@@ -1720,9 +1563,6 @@ h1 {
   color: var(--lm-muted);
   font-size: 13px;
 }
-.home .doc-footer {
-  margin-top: 24px;
-}
 .doc-footer > span:last-child {
   display: flex;
   gap: 18px;
@@ -1794,9 +1634,9 @@ h1 {
 .app {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr) 260px;
-  min-width: 1100px;
   height: 640px;
   background: var(--lm-bg);
+  color: var(--lm-fg); /* 어두운 구역 안에 놓여도 제 글자색 */
   font-size: var(--lm-text-sm);
 }
 .app-side {
@@ -1884,6 +1724,7 @@ h1 {
 }
 .app-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 좁은 무대에서 표의 너비가 다른 줄을 밀지 않게 */
   align-content: start;
   gap: 18px;
   padding: 20px;
@@ -1954,18 +1795,60 @@ h1 {
   font: var(--lm-text-xs) / 1 var(--lm-font-mono);
 }
 
-
+/* 무대가 좁아지면 왼쪽 메뉴 → 오른쪽 칸 순서로 접는다 */
+@container (max-width: 999px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .app-side {
+    display: none;
+  }
+}
+@container (max-width: 759px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-panel {
+    display: none;
+  }
+}
+@container (max-width: 559px) {
+  .app-search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .app-head .lm-btn--outline {
+    display: none;
+  }
+}
 
 /* 좁은 화면 */
+/* 장면 넷 — 무대가 머리줄 아래에 붙고, 장은 그 밑으로 지나간다 */
+@media (max-width: 1100px) {
+  .scenes-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .scene-sticky {
+    --stage-h: 40svh;
+    top: var(--header-h);
+    z-index: 2;
+    order: -1;
+    margin: 0 calc(var(--pad) * -1);
+    padding: 16px var(--pad);
+    background: var(--band-bg); /* 지나가는 장을 가린다 */
+  }
+  .chapter {
+    min-height: 54svh;
+  }
+}
 @media (max-width: 1240px) {
   .docs {
     grid-template-columns: 220px minmax(0, 1fr);
   }
   .toc {
     display: none;
-  }
-  .inventory {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 900px) {
@@ -2025,90 +1908,42 @@ h1 {
     font-size: 32px;
   }
   .home {
-    padding: 0 20px;
+    --pad: 20px;
+    --header-h: 98px; /* 머리줄이 두 줄(이름 54 + 메뉴 44) */
   }
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    padding: 48px 0 40px;
+    padding-block: 56px 48px;
   }
-  .hero h1 {
-    font-size: 40px;
+  .hero-lead {
+    font-size: 17px;
   }
-  .two-paths {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  .gallery {
+    padding-block: 80px;
   }
-  /* 세로로 쌓이면 가지 모양 대신 짧은 세로 선 하나 */
-  .path-join {
-    display: none;
-  }
-  .path-result {
-    margin-top: 26px;
-  }
-  .path-result::before {
-    content: "";
-    position: absolute;
-    top: -36px;
-    left: 50%;
-    width: 1.5px;
-    height: 36px;
-    background: var(--lm-primary);
-  }
-  .showcase-stage {
-    margin-bottom: 88px;
-  }
-  .block {
-    margin-bottom: 88px;
-  }
-  .block-head {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .block-head h2,
-  .start-paths h2 {
-    font-size: 26px;
-  }
-  .steps > li {
+  .big-head,
+  .closing-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .team,
-  .start-paths,
+  .big-head {
+    margin-bottom: 32px;
+  }
+  .gallery .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gallery .thumb {
+    height: 120px;
+  }
+  .closing {
+    padding-block: 72px;
+  }
   .design-cards,
   .dial-panel,
   .decisions,
   .evidence > div,
   .fixes > div,
-  .who,
   .guide__step {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .who {
-    margin-bottom: 56px;
-  }
-  /* 화살표를 아래 방향으로 */
-  .who-arrow {
-    justify-self: center;
-    width: 1.5px;
-    height: 44px;
-  }
-  .who-arrow::after {
-    top: auto;
-    right: -3.25px;
-    bottom: 0;
-    border: 4px solid transparent;
-    border-bottom: 0;
-    border-top-color: var(--lm-primary);
-  }
-  .who-arrow span {
-    bottom: 12px;
-    left: 14px;
-    transform: none;
-  }
-  .who > .lm-btn {
-    justify-self: start;
-    margin: 16px 0 0;
   }
   .guide__step {
     gap: 12px;
@@ -2142,9 +1977,6 @@ h1 {
     border: 4px solid transparent;
     border-bottom: 0;
     border-top-color: var(--lm-primary);
-  }
-  .inventory {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .parts {
     grid-template-columns: minmax(0, 1fr);

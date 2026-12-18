@@ -33,6 +33,7 @@ import { Anatomy } from "./anatomy";
 import { Markdown } from "./md";
 import {
   CodeBlock,
+  ComponentCard,
   CopyButton,
   DesignSwitch,
   Dial,
@@ -442,24 +443,9 @@ export function ComponentsIndex() {
       {CATEGORIES.map((category) => (
         <Section key={category} id={`cat-${category}`} title={category}>
           <div className="cards">
-            {COMPONENTS.filter((c) => c.category === category).map((c) => {
-              const First = c.examples[0].Demo;
-              return (
-                <a key={c.name} href={`#/c/${c.name}`} className="component-card">
-                  <div className="thumb" inert>
-                    <div className="thumb-inner">
-                      <First />
-                    </div>
-                  </div>
-                  <div className="component-card__text">
-                    <b>
-                      {c.title} <span className="en">{c.en}</span>
-                    </b>
-                    <span>{c.description}</span>
-                  </div>
-                </a>
-              );
-            })}
+            {COMPONENTS.filter((c) => c.category === category).map((c) => (
+              <ComponentCard key={c.name} doc={c} />
+            ))}
           </div>
         </Section>
       ))}

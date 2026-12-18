@@ -1,6 +1,6 @@
 # Lumen UI
 
-누가 짜도 같은 화면이 나오게 — 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 shadcn 레지스트리로 받고, AI는 Claude Code 스킬로 읽습니다.
+AI도 팀의 규칙대로 화면을 짭니다 — 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 shadcn 레지스트리로 받고, AI는 Claude Code 스킬로 읽습니다.
 
 **데모** https://kimkyutae7030.github.io/ui-kit/ · [만든 과정](https://kimkyutae7030.github.io/ui-kit/#/story)
 

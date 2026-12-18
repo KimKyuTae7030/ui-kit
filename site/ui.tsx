@@ -8,7 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-import { CHANGES, type Design, DESIGNS, REPO_URL, type Section as SectionType, VERSION } from "./kit";
+import { CHANGES, type Design, DESIGNS, type Doc, REPO_URL, type Section as SectionType, VERSION } from "./kit";
 
 // 미리보기 모양 — 미리 맞춘 디자인 셋 중 하나, 또는 다이얼로 맞춘 내 값
 export type Look = { design: Design | "mine"; hue: number; chroma: number; radius: number };
@@ -279,7 +279,27 @@ export function DocFooter() {
   );
 }
 
-// 첫 화면의 얇은 조절 막대 — 색상 막대 · 둥글기 − + · 미리 맞춘 디자인. 세 값을 모두 맞추는 다이얼은 디자인 · 테마에 있다
+// 컴포넌트 카드 — 미리보기는 그림이 아니라 첫 예시를 그대로 그린 실제 부품. 첫 화면과 전체 보기가 같이 쓴다
+export function ComponentCard({ doc }: { doc: Doc }) {
+  const First = doc.examples[0].Demo;
+  return (
+    <a href={`#/c/${doc.name}`} className="component-card">
+      <div className="thumb" inert>
+        <div className="thumb-inner">
+          <First />
+        </div>
+      </div>
+      <div className="component-card__text">
+        <b>
+          {doc.title} <span className="en">{doc.en}</span>
+        </b>
+        <span>{doc.description}</span>
+      </div>
+    </a>
+  );
+}
+
+// 첫 화면 ‘01 토큰’의 조절 막대 — 색상 막대 · 둥글기 − + · 미리 맞춘 디자인. 세 값을 모두 맞추는 다이얼은 디자인 · 테마에 있다
 export function LookBar() {
   const { look, setLook } = usePrefs();
   const set = (patch: Partial<Look>) => setLook({ ...look, ...patch, design: "mine" });
