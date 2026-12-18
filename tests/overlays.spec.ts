@@ -119,9 +119,12 @@ test("도구 막대 · 탭 자리는 하나, 안에서는 화살표로 옮긴다
 
 test("사이트 검색 · ⌘K 는 키트의 명령 팔레트로 열리고 Enter 로 그 페이지에 간다", async ({ page }) => {
   await page.goto("/#/components");
-  await page.keyboard.press("ControlOrMeta+k");
   const input = page.getByRole("combobox", { name: "검색" });
-  await expect(input).toBeFocused();
+  // 카드 52개를 그리는 동안 단축키가 아직 걸리지 않았을 수 있다 — 열릴 때까지 다시 누른다(열려 있으면 누르지 않는다)
+  await expect(async () => {
+    if (!(await input.isVisible())) await page.keyboard.press("ControlOrMeta+k");
+    await expect(input).toBeFocused({ timeout: 1000 });
+  }).toPass();
   await input.fill("스위치");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/c\/switch$/);
