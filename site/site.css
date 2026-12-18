@@ -6,6 +6,9 @@
 /* 틀도 키트 토큰으로 그린다 — 다이얼로 고른 색 · 둥글기가 페이지 전체에 번진다 (html 의 data-design) */
 :root {
   --site-ink-2: color-mix(in oklch, var(--lm-fg) 72%, var(--lm-muted));
+  /* 사이트 바탕 — 차가운 회색 한 단계. 예시 · 결과물 · 코드 같은 면(--lm-bg · --lm-surface)이 그 위에 떠 보인다.
+     키트 토큰이 아니라 사이트 것이라 다이얼을 따르지 않는다 (받아 쓰는 쪽의 --lm-bg 는 그대로) */
+  --site-bg: oklch(0.968 0.004 255);
   --site-r: 12px; /* 문서 틀의 면(예시 무대 · 코드 · 카드) — 키트 부품의 둥글기(--lm-radius)와 따로 */
 }
 
@@ -17,9 +20,12 @@
 html {
   scroll-padding-top: 84px;
 }
+.dark {
+  --site-bg: oklch(0.15 0.01 255);
+}
 body {
   margin: 0;
-  background: var(--lm-bg);
+  background: var(--site-bg);
   color: var(--lm-fg);
   font: 15px / 1.7 var(--lm-font);
   -webkit-font-smoothing: antialiased;
@@ -104,7 +110,7 @@ code,
   align-items: center;
   height: 60px;
   padding: 0 28px;
-  background: color-mix(in oklch, var(--lm-bg), transparent 8%);
+  background: color-mix(in oklch, var(--site-bg), transparent 8%);
   backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 var(--lm-border);
 }
@@ -231,7 +237,7 @@ code,
   overflow: hidden;
   border: 1px solid var(--lm-border);
   border-radius: var(--site-r);
-  background: var(--lm-subtle);
+  background: color-mix(in oklch, var(--site-bg), var(--lm-surface) 40%); /* 바탕보다 한 단계 밝게 — 안의 카드가 떠 보인다 */
 }
 .tries__head,
 .tries figcaption {
