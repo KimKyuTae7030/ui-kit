@@ -1,6 +1,7 @@
 // 사이트가 보이는 모든 목록의 원본 — registry.json · changes.json · demos/ 에서 만든다
 import type { ComponentType } from "react";
 
+import SKILL from "../ai/SKILL.md?raw";
 import changes from "../changes.json";
 import registry from "../registry.json";
 
@@ -148,7 +149,6 @@ export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p)
 
 // 누가 · 무엇을 — 첫 화면과 만든 과정이 같은 문장을 쓴다
 export const ABOUT = {
-  facts: ["제품 4개", "2개월", "개발 1인"], // 첫 화면 맺음 구역의 짧은 칩 — 아래 work 문장과 같은 사실
   work: "제품 4개가 함께 쓰는 UI 키트를 2개월 동안 만들었습니다. 개발은 혼자 맡아, 기획 목업을 컴포넌트와 레지스트리로 옮기고 자동 검사와 AI 안내까지 만들었습니다.",
   site: "그 코드는 회사 것이라 공개할 수 없어서, 같은 구조를 처음부터 다시 만든 것입니다. 회사 코드와 디자인은 들어 있지 않습니다.",
 };
@@ -175,3 +175,19 @@ export const lastChange = (name: string) => CHANGES.find((c) => c.items.some((i)
 
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 export const SHOTS = (COMPONENTS.reduce((n, c) => n + c.examples.length, 0) + 1) * Object.keys(DESIGNS).length * 2; // tests/visual.spec.ts 와 같은 셈
+
+// AI 고르기 표(ai/SKILL.md) — 첫 화면과 컴포넌트 페이지의 ‘언제 쓰나’가 AI와 같은 표를 읽는다.
+// 칸의 첫 영어 낱말을 컴포넌트 이름에 맞춘다 (가장 길게 맞는 것 — AlertDialog 를 Alert 로, CommandDialog 는 Command 로)
+const componentIn = (cell: string) => {
+  const word = cell.trim().match(/^[A-Za-z]+/)?.[0].toLowerCase();
+  if (!word) return undefined;
+  return COMPONENTS.filter((c) => word.startsWith(c.en.replace(/\s/g, "").toLowerCase())).sort((a, b) => b.en.length - a.en.length)[0];
+};
+export const PICKS = SKILL.slice(SKILL.indexOf("| 하고 싶은 것"))
+  .split("\n\n")[0]
+  .split("\n")
+  .slice(2)
+  .map((line) => {
+    const [want, use, avoid] = line.split("|").slice(1, 4).map((cell) => cell.trim());
+    return { want, use, avoid, useDoc: componentIn(use), avoidDocs: avoid.split(",").flatMap((part) => componentIn(part) ?? []) };
+  });

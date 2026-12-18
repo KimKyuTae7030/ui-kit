@@ -20,9 +20,11 @@ import {
   COMPONENTS,
   type Design,
   DESIGNS,
+  type Doc,
   type Example,
   ISSUES_URL,
   lastChange,
+  PICKS,
   REGISTRY_URL,
   REPO_URL,
   SECTIONS,
@@ -484,6 +486,50 @@ function PreviewCode({ example, hero }: { example: Example; hero?: boolean }) {
   );
 }
 
+// 언제 쓰나 — AI 고르기 표(ai/SKILL.md)에서 이 부품을 ‘쓸 것’으로 둔 줄과 ‘쓰지 않을 것’으로 둔 줄. AI가 읽는 표를 사람도 같이 본다
+function WhenToUse({ doc }: { doc: Doc }) {
+  const use = PICKS.filter((p) => p.useDoc?.name === doc.name);
+  const instead = PICKS.filter((p) => p.avoidDocs.some((d) => d.name === doc.name));
+  if (!use.length && !instead.length) return null;
+  return (
+    <Section id="when" title="언제 쓰나">
+      <div className="when">
+        {use.length > 0 && (
+          <div className="when__card when__card--use">
+            <p className="when__label">이럴 때 씁니다</p>
+            <ul>
+              {use.map((p) => (
+                <li key={p.want}>
+                  {p.want}
+                  {p.avoid !== "—" && <small>쓰지 않을 것: {p.avoid}</small>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {instead.length > 0 && (
+          <div className="when__card when__card--instead">
+            <p className="when__label">이럴 때는 다른 것을 씁니다</p>
+            <ul>
+              {instead.map((p) => (
+                <li key={p.want}>
+                  {p.want}
+                  <small>
+                    대신 <a href={`#/c/${p.useDoc?.name}`}>{p.useDoc?.title ?? p.use}</a>
+                  </small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <p className="when__src">
+        AI도 같은 기준으로 고릅니다 — <a href={FILE("ai/SKILL.md")}>ai/SKILL.md</a> 의 고르기 표에서 가져왔습니다.
+      </p>
+    </Section>
+  );
+}
+
 export function ComponentPage({ name }: { name: string }) {
   const doc = COMPONENTS.find((c) => c.name === name);
   if (!doc) return <NotFound />;
@@ -505,6 +551,7 @@ export function ComponentPage({ name }: { name: string }) {
 
       <PreviewCode example={doc.examples[0]} hero />
       <CodeBlock label="프로젝트에 추가" code={`npx shadcn@latest add @lumen/${doc.name}`} />
+      <WhenToUse doc={doc} />
 
       <Section id="examples" title="예시">
         {doc.examples.map((example) => (
@@ -607,9 +654,9 @@ export function Changelog() {
 
 /* ───────── 만든 과정 — 처음 보는 분 · 채용 담당자를 위한 한 장 ───────── */
 
-const FILE = (path: string) => `${REPO_URL}/blob/main/${path}`;
+export const FILE = (path: string) => `${REPO_URL}/blob/main/${path}`;
 // 실제 테스트 파일에서 센다 — 허용할 것(백틱 줄) + 막을 것({ code: 줄)
-const LINT_CASES = (LINT_TEST.match(/^ {4}(?:`|\{ code:)/gm) ?? []).length;
+export const LINT_CASES = (LINT_TEST.match(/^ {4}(?:`|\{ code:)/gm) ?? []).length;
 
 function Proof({ on, links }: { on: string; links: [string, string][] }) {
   return (

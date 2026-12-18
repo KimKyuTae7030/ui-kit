@@ -23,28 +23,30 @@ for (const design of ["lumen", "warm", "mono"]) {
     test(`쇼케이스 · ${design} · ${theme}`, async ({ page }) => {
       await page.goto(`/?design=${design}&theme=${theme}#/`);
       // 쇼케이스가 든 구역만 남기고 찍는다 — 위쪽 내용의 높이가 소수점으로 바뀌면 쇼케이스가 반 픽셀 어긋나 글자 가장자리가 달라진다
-      // 무대는 붙이지 않고 찍는다 — 붙은(sticky) 요소는 따로 그려져서, 소수점 위치의 글자와 표 줄이 찍을 때마다 1픽셀씩 갈렸다
-      // 부품 이름(점선)은 잰 값으로 그리니 빼고 앱만 찍는다
-      await page.addStyleTag({ content: ".home > :not(.scenes) { display: none; } .scene-sticky { position: static; } .part-tag { display: none; }" });
+      await page.addStyleTag({ content: ".home > :not(.use) { display: none; }" });
       await expect(page.locator(".app")).toHaveScreenshot(`showcase-${design}-${theme}.png`);
     });
   }
 }
 
-// 첫 화면의 앱 화면은 붙어 있고, 지나가는 장에 따라 장면이 바뀐다 — 첫 문장(0)에서는 부품 이름이 달려 있다
-test("첫 화면 · 내리면 장면이 바뀐다", async ({ page }) => {
+// 첫 화면 — 같은 요청 세 번: 규칙 없이는 값이 제각각, 규칙으로 바꾸면 세 장 모두 실제 키트 부품
+test("첫 화면 · 같은 요청 세 번은 규칙으로 바꾸면 키트 부품으로 같아진다", async ({ page }) => {
   await page.goto("/#/");
-  const stage = page.locator(".scene-stage");
-  const center = (n: number) => page.locator(".chapter").nth(n).evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await expect(stage).toHaveAttribute("data-scene", "0");
-  await expect(page.locator(".part-tag").first()).toBeVisible(); // 첫 문장 — 부품 이름
-  await center(1);
-  await expect(stage).toHaveAttribute("data-scene", "1");
-  await expect(page.locator(".part-tag")).toHaveCount(0); // 01 토큰 — 이름을 걷고 색만
-  await center(2);
-  await expect(stage).toHaveAttribute("data-scene", "2");
-  await expect(page.locator(".part-tag").first()).toBeVisible(); // 02 부품
-  await center(4);
-  await expect(stage).toHaveAttribute("data-scene", "4");
-  await expect(page.locator(".shots img")).toHaveCount(24); // 04 검사 — 기준 그림
+  const tries = page.locator(".tries");
+  await expect(tries.locator(".try-card--1, .try-card--2, .try-card--3")).toHaveCount(3);
+  await expect(tries.locator("figcaption")).toContainText("다른 화면");
+  await tries.getByRole("radio", { name: "Lumen 규칙으로" }).click();
+  await expect(tries.locator('[data-slot="card"]')).toHaveCount(3);
+  await expect(tries.locator('[role="switch"]')).toHaveCount(6);
+  await expect(tries.locator("figcaption")).toContainText("같은 화면");
+});
+
+// 컴포넌트 페이지의 ‘언제 쓰나’는 AI 고르기 표(ai/SKILL.md)에서 — 쓸 때와, 대신 다른 것을 쓸 때
+test("컴포넌트 페이지 · 언제 쓰나는 AI 고르기 표에서 나온다", async ({ page }) => {
+  await page.goto("/#/c/switch");
+  const when = page.locator("#when").locator("..");
+  await expect(when).toContainText("켜면 바로 반영되는 설정");
+  await expect(when).toContainText("저장해야 반영되는 선택");
+  await when.getByRole("link", { name: "체크박스" }).click();
+  await expect(page).toHaveURL(/#\/c\/checkbox$/);
 });

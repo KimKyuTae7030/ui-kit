@@ -279,7 +279,7 @@ export function DocFooter() {
   );
 }
 
-// 컴포넌트 카드 — 미리보기는 그림이 아니라 첫 예시를 그대로 그린 실제 부품. 첫 화면과 전체 보기가 같이 쓴다
+// 컴포넌트 카드 — 미리보기는 그림이 아니라 첫 예시를 그대로 그린 실제 부품 (전체 보기)
 export function ComponentCard({ doc }: { doc: Doc }) {
   const First = doc.examples[0].Demo;
   return (
@@ -299,7 +299,7 @@ export function ComponentCard({ doc }: { doc: Doc }) {
   );
 }
 
-// 첫 화면 ‘01 토큰’의 조절 막대 — 색상 막대 · 둥글기 − + · 미리 맞춘 디자인. 세 값을 모두 맞추는 다이얼은 디자인 · 테마에 있다
+// 첫 화면 ‘01 값’의 조절 막대 — 색상 막대 · 둥글기 − + · 미리 맞춘 디자인. 세 값을 모두 맞추는 다이얼은 디자인 · 테마에 있다
 export function LookBar() {
   const { look, setLook } = usePrefs();
   const set = (patch: Partial<Look>) => setLook({ ...look, ...patch, design: "mine" });
@@ -333,7 +333,7 @@ export function LookBar() {
   );
 }
 
-// “팀 알림 설정 화면 만들어 줘”의 결과 — 실제 키트 부품. 첫 화면과 시작하기가 같이 쓴다
+// “팀 알림 설정 화면 만들어 줘”의 결과 — 실제 키트 부품 (시작하기)
 export function ResultCard() {
   return (
     <div className="result-canvas">

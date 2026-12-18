@@ -1,6 +1,6 @@
 # Lumen UI
 
-AI도 팀의 규칙대로 화면을 짭니다 — 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하는 UI 키트입니다. 팀원은 shadcn 레지스트리로 받고, AI는 Claude Code 스킬로 읽습니다.
+AI가 짤 때마다 조금씩 달라지던 화면을, 팀의 규칙 하나로 맞추려고 만든 UI 키트입니다. 같은 설정 화면을 부탁해도 AI는 버튼 높이 · 색 · 둥글기를 매번 다르게 골랐습니다. 그래서 컴포넌트와 토큰, 화면 규칙을 한 저장소에서 배포하고 — 팀원은 shadcn 레지스트리로 받고, AI는 Claude Code 스킬로 읽고 — 규칙에서 벗어나면 lint 와 화면 비교가 배포를 멈춥니다.
 
 **데모** https://kimkyutae7030.github.io/ui-kit/ · [만든 과정](https://kimkyutae7030.github.io/ui-kit/#/story)
 
