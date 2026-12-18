@@ -7,7 +7,9 @@ const isOpen = (page: Page, selector: string) => page.locator(selector).evaluate
 test("드롭다운 메뉴 · 첫 항목에 포커스, 화살표로 옮기고 Esc 면 버튼으로 돌아간다", async ({ page }) => {
   await page.goto("/#/c/dropdown-menu");
   const trigger = stage(page, "more").getByRole("button", { name: "작업 더 보기" });
-  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" })); // 아래 자리가 모자라면 위로 뒤집히니 가운데에 두고 잰다
+  // 아래 자리가 모자라면 위로 뒤집히니 가운데에 두고 잰다 — 글꼴이 늦게 와 줄 높이가 바뀌면 버튼이 밀리니 글꼴을 기다린 다음에
+  await page.evaluate(() => document.fonts.ready);
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await trigger.click();
   const menu = page.locator('[role="menu"]:popover-open');
   await expect(menu).toBeVisible();

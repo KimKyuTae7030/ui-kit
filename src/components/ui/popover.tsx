@@ -36,7 +36,13 @@ export function Popover({
 }) {
   const id = React.useId().replace(/[^\w-]/g, "");
   const [own, setOwn] = React.useState(defaultOpen);
+  // 브라우저 popover 를 그 자리에서 열고 닫는다 — 다음 렌더나 열림 알림(toggle)을 기다리면 빠른 키보드 입력 사이에 어긋난다
   const setOpen = (next: boolean) => {
+    const el = inline ? null : document.getElementById(`lm-popover-${id}`);
+    if (el && el.matches(":popover-open") !== next) {
+      if (next) el.showPopover();
+      else el.hidePopover();
+    }
     if (open === undefined) setOwn(next);
     onOpenChange?.(next);
   };
@@ -71,7 +77,7 @@ export function PopoverTrigger({
       const content = document.getElementById(popover.id);
       if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !content?.matches('[role="menu"], [role="listbox"]')) return;
       e.preventDefault();
-      if (!popover.inline && !content.matches(":popover-open")) content.showPopover();
+      if (!popover.inline && !content.matches(":popover-open")) popover.setOpen(true);
       (content.querySelector<HTMLElement>('[aria-selected="true"]') ?? content.querySelector<HTMLElement>(":is([role=menuitem], [role=option]):not(:disabled)"))?.focus();
     },
   };
@@ -100,16 +106,17 @@ export function PopoverContent({
 }) {
   const popover = usePopover();
   const ref = React.useRef<HTMLDivElement>(null);
-  const latest = React.useRef({ setOpen: popover.setOpen, onOpenAutoFocus });
-  latest.current = { setOpen: popover.setOpen, onOpenAutoFocus };
+  const latest = React.useRef({ open: popover.open, setOpen: popover.setOpen, onOpenAutoFocus });
+  latest.current = { open: popover.open, setOpen: popover.setOpen, onOpenAutoFocus };
 
-  // 브라우저가 열고 닫은 것(버튼 · 바깥 누르기 · Esc)을 상태로 받는다
+  // 브라우저가 열고 닫은 것(버튼 · 바깥 누르기 · Esc)을 상태로 받는다.
+  // 알림은 몰려서 늦게 올 수 있으니 알림에 적힌 값 대신 지금 열려 있는지를 읽고, 이미 안에 포커스가 있으면 옮기지 않는다
   React.useEffect(() => {
     const el = ref.current!;
-    const onToggle = (e: Event) => {
-      const open = (e as ToggleEvent).newState === "open";
-      latest.current.setOpen(open);
-      if (open) latest.current.onOpenAutoFocus?.(el);
+    const onToggle = () => {
+      const open = el.matches(":popover-open");
+      if (open !== latest.current.open) latest.current.setOpen(open);
+      if (open && !el.contains(document.activeElement)) latest.current.onOpenAutoFocus?.(el);
     };
     el.addEventListener("toggle", onToggle);
     return () => el.removeEventListener("toggle", onToggle);
