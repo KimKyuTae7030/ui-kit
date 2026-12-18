@@ -9,7 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,40 +22,52 @@ const TASKS = [
   { name: "온보딩 문구 검토", project: "웹 앱", owner: "하늘", due: "12/19", status: "완료" },
 ];
 const VARIANT = { "진행 중": "default", 완료: "secondary", 지연: "destructive" } as const;
+const NAV = [
+  ["받은 작업", "M2.5 9.5h3l1 2h3l1-2h3M3.5 3.5h9l1.5 6v3a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-3l1.5-6Z"],
+  ["프로젝트", "M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5Z"],
+  ["캘린더", "M2.5 6.5h11M5.5 2v3M10.5 2v3M3.5 3.5h9a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"],
+  ["팀", "M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 13.5a4.5 4.5 0 0 1 9 0M11 7a2 2 0 1 0 0-4M12.5 13.5a4 4 0 0 0-2-3.5"],
+];
+const PROJECTS = [
+  ["디자인 시스템", "var(--lm-primary)"],
+  ["웹 앱", "var(--lm-muted)"],
+  ["관리 도구", "var(--lm-danger)"],
+];
+// 쇼케이스 안의 메뉴는 눌러도 첫 화면에 머문다
+const stay = (e: { preventDefault: () => void }) => e.preventDefault();
+const NavIcon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
 
 export function Showcase() {
   return (
     <div className="app">
-      <aside className="app-side">
-        <div className="app-brand">
-          <span className="brand-mark" />
-          Lumen Tasks
-        </div>
-        <nav className="app-nav">
-          <Button variant="secondary" size="sm">
-            받은 작업 <Badge variant="outline">3</Badge>
-          </Button>
-          <Button variant="ghost" size="sm">
-            프로젝트
-          </Button>
-          <Button variant="ghost" size="sm">
-            캘린더
-          </Button>
-          <Button variant="ghost" size="sm">
-            팀
-          </Button>
-        </nav>
-        <Separator />
-        <div className="app-side-label">프로젝트</div>
-        <nav className="app-nav">
-          {["디자인 시스템", "웹 앱", "관리 도구"].map((name) => (
-            <Button key={name} variant="ghost" size="sm">
-              <span className="app-dot" />
-              {name}
-            </Button>
-          ))}
-        </nav>
-        <div className="app-me">
+      <Sidebar className="app-side" aria-label="Lumen Tasks 메뉴" data-part>
+        <SidebarHeader>
+          <span className="app-brand">
+            <span className="brand-mark" />
+            Lumen Tasks
+          </span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            {NAV.map(([name, d], i) => (
+              <SidebarItem key={name} href="#/" onClick={stay} icon={<NavIcon d={d} />} badge={i === 0 ? 3 : undefined} active={i === 0}>
+                {name}
+              </SidebarItem>
+            ))}
+          </SidebarGroup>
+          <SidebarGroup label="프로젝트">
+            {PROJECTS.map(([name, color]) => (
+              <SidebarItem key={name} href="#/" onClick={stay} icon={<span className="app-dot" style={{ background: color }} />}>
+                {name}
+              </SidebarItem>
+            ))}
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter className="app-me">
           <Avatar data-part>
             <AvatarFallback>도윤</AvatarFallback>
           </Avatar>
@@ -63,8 +75,8 @@ export function Showcase() {
             <b>박도윤</b>
             <span>프론트엔드</span>
           </div>
-        </div>
-      </aside>
+        </SidebarFooter>
+      </Sidebar>
 
       <div className="app-main">
         <header className="app-top">

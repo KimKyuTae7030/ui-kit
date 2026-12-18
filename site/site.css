@@ -1092,7 +1092,7 @@ code,
 .crumb a:hover {
   color: var(--lm-fg);
 }
-h1 {
+h1:not([class*="lm-"]) {
   margin: 0;
   font-size: 40px;
   font-weight: 700;
@@ -1863,55 +1863,21 @@ h1 {
   color: var(--lm-fg); /* 어두운 구역 안에 놓여도 제 글자색 */
   font-size: var(--lm-text-sm);
 }
-.app-side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 12px;
-  border-right: 1px solid var(--lm-border);
-  background: var(--lm-surface);
+/* 왼쪽은 키트 Sidebar — 칸 너비는 앱 격자가 정한다 */
+.app .lm-sidebar {
+  width: auto;
 }
 .app-brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px 8px;
-  font-weight: 700;
-}
-.app-nav {
-  display: grid;
-  gap: 2px;
-}
-.app-nav .lm-btn {
-  justify-content: flex-start;
-}
-.app-nav .lm-badge {
-  margin-left: auto;
-}
-.app-side-label {
-  padding: 0 10px;
-  color: var(--lm-muted);
-  font-size: var(--lm-text-xs);
-  font-weight: 600;
 }
 .app-dot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
+  margin-inline: 5px;
   border-radius: 2px;
-  background: var(--lm-primary);
-}
-.app-nav .lm-btn:nth-child(2) .app-dot {
-  background: var(--lm-muted);
-}
-.app-nav .lm-btn:nth-child(3) .app-dot {
-  background: var(--lm-danger);
-}
-.app-me {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding: 8px;
 }
 .app-me div {
   display: grid;
@@ -2122,7 +2088,7 @@ h1 {
   .article {
     padding: 24px 20px 0;
   }
-  h1 {
+  h1:not([class*="lm-"]) {
     font-size: 32px;
   }
   .wrap {

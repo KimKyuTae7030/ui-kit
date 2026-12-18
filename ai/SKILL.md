@@ -51,6 +51,16 @@ description: Lumen UI 키트로 화면을 만들거나 고칠 때 쓴다. 컴포
 | AI에게 보낼 글 · @멘션 | PromptInput | Textarea 와 버튼 따로 |
 | AI 답의 근거 | Citation 과 Sources | 본문에 링크 늘어놓기 |
 | 복사할 코드 · 명령 | CodeBlock | pre 만 |
+| 이름 · 설명 · 동작이 한 줄인 목록, 설정 줄 | Item 과 ItemGroup | div 에 flex 로 직접 |
+| 대시보드 맨 위의 숫자 | Stat | Card 에 글자 크기를 직접 |
+| 페이지 제목 · 설명 · 페이지 동작 | PageHeader | h1 과 버튼을 따로 |
+| 몇 단계로 나눈 일의 지금 위치 | Steps | Progress |
+| 일이 일어난 순서 · 기록 | Timeline | Table |
+| 앱 왼쪽 메뉴 | Sidebar | nav 에 링크 직접 |
+| 접고 펴는 계층(폴더 · 조직) | Tree | Accordion 겹치기 |
+| 크기 비교 · 시간에 따른 변화 · 나눈 몫 | Chart 의 BarChart · LineChart · SegmentedBar | 차트 라이브러리, 도넛 · 이중 축 |
+| 날짜 하나 고르기 | DatePicker | Input 에 날짜를 글자로 |
+| 파일 올리기 | FileUpload | 맨 파일 칸만 |
 
 ## lint 가 막는 것
 

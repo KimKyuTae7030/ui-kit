@@ -40,6 +40,14 @@
 - 깊은 페이지에는 `Breadcrumb` 으로 지금 위치를, 여러 쪽으로 나눈 목록에는 `Pagination` 을 둡니다.
 - 행과 열로 된 데이터는 `Table` 입니다. 상태 열은 `Badge` 로 보입니다.
 
+## 업무 화면
+
+- 페이지 맨 위는 `PageHeader` 입니다. 제목은 하나, 페이지 단위 동작은 오른쪽 `PageHeaderActions` 에 두고 강조 버튼은 하나입니다.
+- 대시보드 맨 위의 숫자는 `Stat` 입니다. 변화는 색만이 아니라 화살표와 글로 말하고, 늘어서 나쁜 것(지연)은 `tone="negative"` 입니다.
+- 그림 · 제목 · 설명 · 동작이 한 줄인 목록과 설정 줄은 `Item` 입니다. 목록이면 `ItemGroup` 으로 감쌉니다.
+- 차트는 할 일로 고릅니다. 크기 비교는 `BarChart`, 시간에 따른 변화는 `LineChart`, 하나를 나눈 몫은 `SegmentedBar`(6몫까지, 넘으면 ‘기타’)입니다. 도넛과 이중 축은 쓰지 않습니다. 계열 색은 `--lm-chart-1` 부터 순서대로 쓰고, 글자에는 계열 색을 입히지 않습니다.
+- 날짜는 `DatePicker`, 파일은 `FileUpload`, 계층 목록은 `Tree`, 앱 왼쪽 메뉴는 `Sidebar`, 단계는 `Steps`, 기록은 `Timeline` 입니다.
+
 ## AI 화면
 
 - 대화는 `MessageList` 안에 `Message` 로 둡니다. 사람 말은 `from="user"`, 답을 쓰는 동안은 `MessageLoading` 입니다. 새 메시지는 화면 읽기 프로그램이 읽어 줍니다.
