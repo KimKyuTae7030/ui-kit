@@ -999,17 +999,6 @@ code,
   outline-style: solid;
 }
 
-.bubble {
-  width: fit-content;
-  max-width: 100%;
-  margin-left: auto;
-  padding: 12px 16px;
-  border-radius: 16px 16px 4px 16px;
-  background: var(--lm-fg);
-  color: var(--lm-bg);
-  font: 500 15px / 1.5 var(--lm-font);
-  white-space: normal;
-}
 .result-canvas {
   max-width: 380px;
   padding: 24px;
@@ -1202,28 +1191,12 @@ h1 {
 .stage--hero {
   min-height: 300px;
 }
+/* 코드 상자 — 키트 CodeBlock. 사이트에서는 간격과 긴 코드의 높이만 정한다 */
 .codeblock {
-  overflow: hidden;
   margin: 12px 0;
-  border-radius: var(--site-r);
-  background: var(--lm-subtle);
 }
-.codeblock__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 40px;
-  padding: 2px 6px 0 16px;
-  color: var(--lm-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-.codeblock pre {
+.codeblock .lm-code-block__pre {
   max-height: 460px;
-  margin: 0;
-  overflow: auto;
-  padding: 4px 18px 18px;
-  font: 13px / 1.7 var(--lm-font-mono);
 }
 .rest-props {
   margin-top: 10px !important;
@@ -1457,10 +1430,6 @@ h1 {
 }
 .guide__do .codeblock {
   margin: 0;
-}
-.guide__do .bubble {
-  margin-left: 0;
-  border-radius: 16px 16px 16px 4px;
 }
 .guide__do .result-canvas {
   max-width: none;

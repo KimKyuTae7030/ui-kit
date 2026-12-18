@@ -814,4 +814,103 @@
   }
   .lm-toolbar .lm-btn[aria-pressed="true"] { background: var(--lm-subtle); }
   .lm-toolbar__separator { flex-shrink: 0; width: 1px; align-self: stretch; margin: 4px; background: var(--lm-border); }
+
+  /* ── AI 화면 ── */
+
+  /* Message — 사람 말은 오른쪽 옅은 면, AI 답은 왼쪽 면 없이 */
+  .lm-message-list { display: grid; gap: 16px; }
+  .lm-message { display: flex; align-items: flex-start; gap: 10px; color: var(--lm-fg); font: var(--lm-text-md) / 1.6 var(--lm-font); }
+  .lm-message[data-from="user"] { flex-direction: row-reverse; }
+  .lm-message__content { min-width: 0; overflow-wrap: anywhere; }
+  .lm-message[data-from="user"] .lm-message__content {
+    max-width: 80%;
+    padding: 8px 14px;
+    border-radius: calc(var(--lm-radius) + 8px);
+    background: var(--lm-subtle);
+    white-space: pre-wrap; /* 사람이 Shift+Enter 로 바꾼 줄을 그대로 */
+  }
+  .lm-message__content > :first-child { margin-top: 0; }
+  .lm-message__content > :last-child { margin-bottom: 0; }
+  .lm-message__loading { display: inline-flex; align-items: center; gap: 8px; color: var(--lm-muted); font: var(--lm-text-sm) / 1.5 var(--lm-font); }
+  .lm-message__dots { display: inline-flex; gap: 3px; }
+  .lm-message__dots i { width: 5px; height: 5px; border-radius: 999px; background: currentColor; animation: lm-dot 1.2s ease-in-out infinite; }
+  .lm-message__dots i:nth-child(2) { animation-delay: 0.15s; }
+  .lm-message__dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes lm-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .lm-message__dots i { animation: none; opacity: 0.6; } }
+
+  /* PromptInput — 칸이 글을 따라 자라고(지원하지 않는 브라우저는 칸 안에서 스크롤), 아래 줄에 첨부 · 보내기 */
+  .lm-prompt {
+    box-sizing: border-box;
+    display: grid;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--lm-border);
+    border-radius: calc(var(--lm-radius) + 8px);
+    background: var(--lm-surface);
+  }
+  .lm-prompt:focus-within { border-color: var(--lm-primary); box-shadow: 0 0 0 3px var(--lm-ring); }
+  .lm-prompt__textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    max-height: 200px;
+    field-sizing: content;
+    padding: 6px 8px;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--lm-fg);
+    font: var(--lm-text-md) / 1.6 var(--lm-font);
+    resize: none;
+  }
+  .lm-prompt__textarea::placeholder { color: var(--lm-muted); }
+  .lm-prompt__footer { display: flex; align-items: center; gap: 4px; }
+  .lm-prompt__footer > :last-child { margin-left: auto; }
+  .lm-prompt__submit svg { width: 16px; height: 16px; }
+  .lm-prompt__mentions { min-width: 220px; max-height: 240px; overflow-y: auto; }
+
+  /* Citation · Sources — 본문 속 번호 칩과 출처 목록. 목록 번호도 같은 칩 */
+  .lm-citation,
+  .lm-sources__item::before {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--lm-subtle);
+    color: var(--lm-muted);
+    font: 600 var(--lm-text-xs) / 1 var(--lm-font);
+    font-variant-numeric: tabular-nums;
+  }
+  .lm-citation { margin-inline: 2px; vertical-align: 2px; text-decoration: none; }
+  .lm-citation:hover,
+  .lm-citation:focus-visible { background: var(--lm-primary-soft); color: var(--lm-primary); }
+  .lm-sources { display: grid; gap: 8px; font: var(--lm-text-sm) / 1.5 var(--lm-font); }
+  .lm-sources__heading { margin: 0; color: var(--lm-muted); font-weight: 600; }
+  .lm-sources__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: lm-source; }
+  .lm-sources__item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; counter-increment: lm-source; }
+  .lm-sources__item::before { content: counter(lm-source); grid-row: span 2; margin-top: 1px; }
+  .lm-sources__item a { color: var(--lm-fg); font-weight: 600; text-decoration: none; }
+  .lm-sources__item a:hover { text-decoration: underline; }
+  .lm-sources__item span { color: var(--lm-muted); }
+
+  /* CodeBlock — 제목 줄과 복사 버튼. 글자색 입히기는 하지 않는다 */
+  .lm-code-block { box-sizing: border-box; margin: 0; overflow: hidden; border-radius: calc(var(--lm-radius) + 4px); background: var(--lm-subtle); color: var(--lm-fg); }
+  .lm-code-block__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 2px 6px 0 16px;
+    color: var(--lm-muted);
+    font: 600 var(--lm-text-sm) / 1.2 var(--lm-font);
+  }
+  .lm-code-block__bar .lm-btn { gap: 6px; }
+  .lm-code-block__bar svg { width: 14px; height: 14px; }
+  .lm-code-block__pre { margin: 0; overflow: auto; padding: 4px 16px 16px; font: var(--lm-text-sm) / 1.7 var(--lm-font-mono); tab-size: 2; }
 }

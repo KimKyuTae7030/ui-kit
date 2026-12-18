@@ -47,6 +47,10 @@ description: Lumen UI 키트로 화면을 만들거나 고칠 때 쓴다. 컴포
 | 내용이 들어올 자리 | Skeleton | Spinner |
 | 버튼 안 · 작은 자리의 기다림 | Spinner | 글자만 바꾸기 |
 | 값 범위 고르기 | Slider | 숫자 입력 칸만 |
+| AI와 주고받는 대화 | Message 와 MessageList | div 에 말풍선 직접 |
+| AI에게 보낼 글 · @멘션 | PromptInput | Textarea 와 버튼 따로 |
+| AI 답의 근거 | Citation 과 Sources | 본문에 링크 늘어놓기 |
+| 복사할 코드 · 명령 | CodeBlock | pre 만 |
 
 ## lint 가 막는 것
 

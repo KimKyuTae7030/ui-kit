@@ -898,6 +898,94 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "메시지",
+      "description": "AI와 주고받는 대화입니다. 보낸 사람에 따라 자리와 모양이 갈리고, 새 메시지는 화면 읽기 프로그램이 읽어 줍니다.",
+      "categories": [
+        "AI 화면"
+      ],
+      "meta": {
+        "en": "Message"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/message.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "프롬프트 입력",
+      "description": "AI에게 보낼 글을 씁니다. 칸이 글을 따라 자라고, Enter 로 보내며, @ 로 사람을 부릅니다.",
+      "categories": [
+        "AI 화면"
+      ],
+      "meta": {
+        "en": "Prompt Input"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/prompt-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "출처",
+      "description": "AI 답의 근거를 본문에 번호로 달고, 아래에 출처 목록을 둡니다.",
+      "categories": [
+        "AI 화면"
+      ],
+      "meta": {
+        "en": "Citation"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/citation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "코드 블록",
+      "description": "복사할 코드나 명령을 보입니다. 제목 줄에 복사 버튼이 있습니다.",
+      "categories": [
+        "AI 화면"
+      ],
+      "meta": {
+        "en": "Code Block"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

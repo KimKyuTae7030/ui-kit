@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Message, MessageContent } from "@/components/ui/message";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -156,7 +157,9 @@ export function Start({ manual = false }: { manual?: boolean }) {
               />
             </Step>
             <Step id="ask" title="말로 부탁하기" text="부품 이름은 적지 않아도 됩니다. 스킬이 고르고, 아래처럼 키트 부품으로 짠 화면이 나옵니다.">
-              <div className="bubble">팀 알림 설정 화면 만들어 줘. 켜면 바로 반영되게.</div>
+              <Message from="user">
+                <MessageContent>팀 알림 설정 화면 만들어 줘. 켜면 바로 반영되게.</MessageContent>
+              </Message>
               <ResultCard />
               <p className="guide__more">
                 이런 부탁도 됩니다. “이 목록이 비었을 때 화면을 키트 규칙대로 채워 줘.” “이 화면을 키트 컴포넌트로 바꾸고 lint 까지

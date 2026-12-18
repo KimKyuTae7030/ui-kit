@@ -40,6 +40,14 @@
 - 깊은 페이지에는 `Breadcrumb` 으로 지금 위치를, 여러 쪽으로 나눈 목록에는 `Pagination` 을 둡니다.
 - 행과 열로 된 데이터는 `Table` 입니다. 상태 열은 `Badge` 로 보입니다.
 
+## AI 화면
+
+- 대화는 `MessageList` 안에 `Message` 로 둡니다. 사람 말은 `from="user"`, 답을 쓰는 동안은 `MessageLoading` 입니다. 새 메시지는 화면 읽기 프로그램이 읽어 줍니다.
+- AI에게 보낼 글은 `PromptInput` 입니다. Enter 는 보내기, Shift+Enter 는 줄바꿈이고, 한글을 조합하는 중의 Enter 는 보내지 않습니다. 답을 쓰는 동안 보내기 버튼은 `status="streaming"` 으로 멈추기가 됩니다.
+- 사람 · 파일을 부르는 @멘션은 `PromptInputTextarea` 의 `mentions` 로 줍니다. 목록을 따로 만들지 않습니다.
+- AI 답의 근거는 본문에 `Citation` 번호로 달고 아래에 `Sources` 목록을 둡니다. 링크를 본문에 늘어놓지 않습니다.
+- 복사할 코드나 명령은 `CodeBlock` 으로 보입니다. 복사 버튼을 따로 만들지 않습니다.
+
 ## 접근성
 
 - 모든 동작은 키보드로 됩니다. 키트 컴포넌트는 처음부터 되어 있으니 `div` 에 `onClick` 을 달지 않습니다.

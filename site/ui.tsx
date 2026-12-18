@@ -2,6 +2,7 @@
 import { createContext, type CSSProperties, type PointerEvent, type ReactNode, useContext, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CodeBlock as KitCodeBlock } from "@/components/ui/code-block";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -89,18 +90,9 @@ export function CopyButton({ text, label = "복사" }: { text: string; label?: s
   );
 }
 
+// 사이트의 코드 상자도 키트 CodeBlock 그대로
 export function CodeBlock({ code, label }: { code: string; label?: ReactNode }) {
-  return (
-    <div className="codeblock">
-      <div className="codeblock__bar">
-        <span>{label}</span>
-        <CopyButton text={code} label="" />
-      </div>
-      <pre>
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
+  return <KitCodeBlock className="codeblock" code={code} title={label} />;
 }
 
 export function ThemeToggle() {
