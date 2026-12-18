@@ -162,7 +162,8 @@ export function Parts({ show, children }: { show: boolean; children: ReactNode }
     if (!box) return null;
     return [...root.current!.querySelectorAll<HTMLElement>("[data-part]")].flatMap((el) => {
       const slot = el.dataset.slot ?? "";
-      const doc = COMPONENTS.find((c) => slot === c.name || slot.startsWith(`${c.name}-`));
+      // 가장 길게 맞는 이름 — input-group 을 input 으로, alert-dialog 를 alert 로 잘못 읽지 않게
+      const doc = COMPONENTS.filter((c) => slot === c.name || slot.startsWith(`${c.name}-`)).sort((a, b) => b.name.length - a.name.length)[0];
       const rect = el.getBoundingClientRect();
       // 좁은 무대에서는 옆 칸이 숨는다 — 보이지 않는 부품(너비 0)에는 달지 않는다
       return doc && rect.width ? [{ name: doc.name, title: doc.title, x: rect.left - box.left, y: rect.top - box.top }] : [];

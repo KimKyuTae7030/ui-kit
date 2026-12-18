@@ -8,7 +8,7 @@ export const props = [
   { name: "...props", type: "input 속성", default: "", description: "name · disabled 등 그대로 (type 은 checkbox 로 고정)" },
 ];
 
-/** 목록 — 여러 개를 고를 때 씁니다. 하나만 고르는 곳은 선택(native-select)을 쓰세요. */
+/** 목록 — 여러 개를 고를 때 씁니다. 하나만 고르는 곳은 선택(select)을 쓰세요. */
 export function List() {
   return (
     <div style={{ display: "grid", gap: 10 }}>

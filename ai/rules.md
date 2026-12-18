@@ -13,27 +13,31 @@
 
 - 강조 버튼(`variant="default"`)은 한 영역에 하나만 둡니다. 나머지는 `outline` 이나 `ghost` 입니다.
 - 버튼 이름은 일어나는 일 그대로 씁니다. “저장”, “초대 보내기”처럼 쓰고 “확인”, “제출”은 피합니다.
-- 되돌릴 수 없는 동작은 `destructive` 버튼과 `Dialog` 로 한 번 더 묻습니다. 대화상자의 버튼 이름도 동작 그대로 “삭제”입니다.
+- 되돌릴 수 없는 동작은 `AlertDialog` 로 한 번 더 묻습니다. 동작 버튼은 `AlertDialogAction variant="destructive"` 이고 이름도 동작 그대로 “삭제”입니다.
+- 동작이 세 개를 넘으면 버튼을 늘어놓지 않고 `DropdownMenu` 에 모읍니다. 지우는 동작은 메뉴 맨 끝, 선 아래에 둡니다.
 - 아이콘만 있는 버튼(`size="icon"`)에는 `aria-label` 을 줍니다.
 
 ## 입력
 
-- 입력 칸마다 `Label` 을 둡니다. placeholder 에는 예시만 적습니다.
-- 오류는 `aria-invalid` 와 칸 아래 문구로 알립니다. 무엇이 잘못됐고 어떻게 고치는지 적습니다.
+- 입력 칸마다 이름표를 둡니다. 설명이나 오류가 붙는 칸은 `Field` 로 묶습니다(`FieldLabel` · `FieldDescription` · `FieldError`). placeholder 에는 예시만 적습니다.
+- 오류는 칸의 `aria-invalid` 와 `FieldError` 로 알립니다. 무엇이 잘못됐고 어떻게 고치는지 적습니다.
+- 칸 앞뒤의 아이콘 · 단위 · 버튼은 `InputGroup` 으로 붙입니다.
 - 켜면 바로 반영되면 `Switch`, 저장해야 반영되면 `Checkbox` 입니다.
-- 하나를 고를 때 2~4개면 `RadioGroup` 이나 `ToggleGroup`, 그보다 많으면 `NativeSelect` 입니다.
+- 하나를 고를 때 2~4개면 `RadioGroup` 이나 `ToggleGroup`, 그보다 많으면 `Select`, 찾아야 할 만큼 길면 `Combobox` 입니다. 휴대폰 기기 창이 나은 곳은 `NativeSelect` 입니다.
 
 ## 상태와 피드백
 
 - 상태를 색으로만 말하지 않습니다. `Badge` 에 “진행 중”, “지연”처럼 글자를 함께 씁니다.
-- 불러오는 동안에는 실제 내용 자리에 `Skeleton` 을 두고, 진행률을 알면 `Progress` 를 씁니다.
+- 불러오는 동안에는 실제 내용 자리에 `Skeleton` 을 두고, 진행률을 알면 `Progress` 를 씁니다. 버튼 안이나 작은 자리의 짧은 기다림은 `Spinner` 입니다.
 - 비어 있으면 `Empty` 로 무엇을 하면 채워지는지 보여 줍니다. 빈 화면은 다음 행동으로 이어집니다.
-- 화면 안에 남겨 둘 알림은 `Alert` 입니다.
+- 화면 안에 남겨 둘 알림은 `Alert`, 잠깐 알리고 사라질 결과(“저장했어요”)는 `toast()` 입니다. 실패한 결과는 `toast.error()` 에 다시 할 방법을 버튼으로 붙입니다.
 
 ## 구조
 
 - 관련된 입력과 행동은 `Card` 하나로 묶고, 행동 버튼은 `CardFooter` 에 둡니다.
 - 같은 자리에서 바꿔 볼 내용은 `Tabs`, 접어 둘 긴 내용은 `Accordion` 입니다.
+- 버튼 옆의 짧은 설정은 `Popover`, 목록을 떠나지 않고 자세히 볼 것은 `Sheet`, 짧은 입력을 받는 창은 `Dialog` 입니다.
+- 깊은 페이지에는 `Breadcrumb` 으로 지금 위치를, 여러 쪽으로 나눈 목록에는 `Pagination` 을 둡니다.
 - 행과 열로 된 데이터는 `Table` 입니다. 상태 열은 `Badge` 로 보입니다.
 
 ## 접근성

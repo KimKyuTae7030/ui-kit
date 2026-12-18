@@ -103,6 +103,28 @@
       ]
     },
     {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "입력 묶음",
+      "description": "입력 칸 앞뒤에 아이콘 · 단위 · 버튼을 붙입니다. 테두리와 포커스 표시는 묶음 전체에 생깁니다.",
+      "categories": [
+        "입력"
+      ],
+      "meta": {
+        "en": "Input Group"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "여러 줄 입력",
@@ -142,6 +164,28 @@
       "files": [
         {
           "path": "src/components/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "필드",
+      "description": "입력 하나의 이름표 · 설명 · 오류를 한 칸에 묶습니다. 오류가 있으면 이름표도 함께 빨개집니다.",
+      "categories": [
+        "입력"
+      ],
+      "meta": {
+        "en": "Field"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/field.tsx",
           "type": "registry:ui"
         }
       ]
@@ -191,9 +235,32 @@
       ]
     },
     {
-      "name": "native-select",
+      "name": "select",
       "type": "registry:ui",
       "title": "선택",
+      "description": "목록에서 하나를 고릅니다. 열리면 고른 항목에 포커스가 가고 ↑ ↓ 로 옮깁니다. 팝오버 위에 지었습니다.",
+      "categories": [
+        "입력"
+      ],
+      "meta": {
+        "en": "Select"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles",
+        "@lumen/popover"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "기본 선택",
       "description": "목록에서 하나를 고릅니다. 브라우저 select 그대로라 모바일에서는 기기 고르기 창이 뜹니다.",
       "categories": [
         "입력"
@@ -208,6 +275,28 @@
       "files": [
         {
           "path": "src/components/ui/native-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "콤보박스",
+      "description": "입력으로 거르며 하나를 고릅니다. 목록이 길어 찾아야 할 때 씁니다.",
+      "categories": [
+        "입력"
+      ],
+      "meta": {
+        "en": "Combobox"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/combobox.tsx",
           "type": "registry:ui"
         }
       ]
@@ -367,6 +456,28 @@
       ]
     },
     {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "로딩",
+      "description": "진행률을 모르는 짧은 기다림입니다. 버튼 안이나 작은 자리에 둡니다.",
+      "categories": [
+        "표시"
+      ],
+      "meta": {
+        "en": "Spinner"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "불러오는 자리",
@@ -521,6 +632,28 @@
       ]
     },
     {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "도구 막대",
+      "description": "관련된 버튼 묶음입니다. 탭으로는 한 번만 들어오고 안에서는 ← → 로 옮깁니다.",
+      "categories": [
+        "구조"
+      ],
+      "meta": {
+        "en": "Toolbar"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "탭",
@@ -543,10 +676,77 @@
       ]
     },
     {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "경로",
+      "description": "지금 위치까지의 길입니다. 마지막은 링크가 아니라 지금 페이지입니다.",
+      "categories": [
+        "내비게이션"
+      ],
+      "meta": {
+        "en": "Breadcrumb"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "페이지 나누기",
+      "description": "여러 쪽으로 나눈 목록 사이를 옮깁니다. 지금 쪽은 aria-current 로 알립니다.",
+      "categories": [
+        "내비게이션"
+      ],
+      "meta": {
+        "en": "Pagination"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "명령 팔레트",
+      "description": "입력으로 찾고 Enter 로 실행합니다. CommandDialog 로 ⌘K 팔레트를 만듭니다.",
+      "categories": [
+        "내비게이션"
+      ],
+      "meta": {
+        "en": "Command"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles",
+        "@lumen/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "대화상자",
-      "description": "화면 위에 떠서 확인 · 짧은 입력을 받습니다. 브라우저 dialog 그대로 — Esc · 포커스 가두기가 됩니다.",
+      "description": "화면 위에 떠서 짧은 입력을 받습니다. 브라우저 dialog 그대로 — Esc · 포커스 가두기가 됩니다.",
       "categories": [
         "오버레이"
       ],
@@ -560,6 +760,97 @@
       "files": [
         {
           "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "확인 대화상자",
+      "description": "되돌릴 수 없는 동작을 한 번 더 묻습니다. 배경을 눌러도 닫히지 않고 처음 포커스는 취소에 있습니다.",
+      "categories": [
+        "오버레이"
+      ],
+      "meta": {
+        "en": "Alert Dialog"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles",
+        "@lumen/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "시트",
+      "description": "화면 옆에서 열리는 판입니다. 목록을 떠나지 않고 자세히 보거나 길게 입력합니다.",
+      "categories": [
+        "오버레이"
+      ],
+      "meta": {
+        "en": "Sheet"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles",
+        "@lumen/dialog"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "팝오버",
+      "description": "버튼 옆에 작은 내용을 띄웁니다. 브라우저 popover 그대로 — 바깥 누르기 · Esc 로 닫힙니다.",
+      "categories": [
+        "오버레이"
+      ],
+      "meta": {
+        "en": "Popover"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "드롭다운 메뉴",
+      "description": "동작 몇 개를 버튼 하나에 모읍니다. ↑ ↓ 로 옮기고 고르면 닫힙니다. 팝오버 위에 지었습니다.",
+      "categories": [
+        "오버레이"
+      ],
+      "meta": {
+        "en": "Dropdown Menu"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles",
+        "@lumen/popover"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -582,6 +873,28 @@
       "files": [
         {
           "path": "src/components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "토스트",
+      "description": "결과를 잠깐 알리고 사라집니다. 앱에 Toaster 를 한 번 두고 toast() 로 띄웁니다.",
+      "categories": [
+        "오버레이"
+      ],
+      "meta": {
+        "en": "Toast"
+      },
+      "registryDependencies": [
+        "utils",
+        "@lumen/lumen-styles"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/toast.tsx",
           "type": "registry:ui"
         }
       ]

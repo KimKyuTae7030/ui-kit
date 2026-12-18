@@ -2,10 +2,12 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../src/styles/lumen.css";
 import "./site.css";
 
-import { type ComponentType, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
+import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
+import { Toaster } from "@/components/ui/toast";
 
 import { COMPONENTS, type Design, DESIGNS, pageOf, SEARCH, sectionOf, SECTIONS, VERSION } from "./kit";
 import { Home } from "./home";
@@ -167,68 +169,38 @@ function Toc({ path }: { path: string }) {
 }
 
 // ⌘K · Ctrl+K · / 로 연다. ↑ ↓ 로 고르고 Enter 로 간다
+// ⌘K 검색 — 키트의 명령 팔레트(CommandDialog)를 그대로 쓴다
+const SEARCH_GROUPS = [
+  ["페이지", SEARCH.filter((item) => item.kind !== "컴포넌트" && item.kind !== "토큰")],
+  ["컴포넌트", SEARCH.filter((item) => item.kind === "컴포넌트")],
+  ["토큰", SEARCH.filter((item) => item.kind === "토큰")],
+] as const;
+
 function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [text, setText] = useState("");
-  const [at, setAt] = useState(0);
-  const results = useMemo(() => {
-    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    return SEARCH.filter((item) => words.every((w) => item.text.toLowerCase().includes(w))).slice(0, 12);
-  }, [text]);
-
-  useEffect(() => {
-    if (open && !dialog.current?.open) {
-      setText("");
-      setAt(0);
-      dialog.current?.showModal();
-    }
-    if (!open) dialog.current?.close();
-  }, [open]);
-
-  const pick = (path: string) => {
-    onClose();
-    go(path);
-  };
-
   return (
-    <dialog ref={dialog} className="search" onClose={onClose} onClick={(e) => e.target === dialog.current && onClose()}>
-      <div className="search-box">
-        <Icon name="search" />
-        <input
-          autoFocus
-          placeholder="컴포넌트 · 페이지 · 토큰 검색"
-          aria-label="검색"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setAt(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") setAt((i) => Math.min(i + 1, results.length - 1));
-            else if (e.key === "ArrowUp") setAt((i) => Math.max(i - 1, 0));
-            else if (e.key === "Enter" && results[at]) pick(results[at].path);
-            else return;
-            e.preventDefault();
-          }}
-        />
-        <Kbd>Esc</Kbd>
-      </div>
-      <ul role="listbox" aria-label="검색 결과">
-        {results.map((item, i) => (
-          <li
-            key={item.kind + item.title}
-            role="option"
-            aria-selected={i === at}
-            onMouseEnter={() => setAt(i)}
-            onClick={() => pick(item.path)}
-          >
-            <span>{item.title}</span>
-            <span className="muted">{item.kind}</span>
-          </li>
+    <CommandDialog open={open} onOpenChange={(next) => !next && onClose()} title="사이트 검색" description="컴포넌트 · 페이지 · 토큰을 찾고 Enter 로 엽니다.">
+      <CommandInput autoFocus placeholder="컴포넌트 · 페이지 · 토큰 검색" aria-label="검색" />
+      <CommandList>
+        <CommandEmpty>맞는 것이 없습니다</CommandEmpty>
+        {SEARCH_GROUPS.map(([heading, items]) => (
+          <CommandGroup key={heading} heading={heading}>
+            {items.map((item) => (
+              <CommandItem
+                key={item.kind + item.title}
+                value={item.text}
+                onSelect={() => {
+                  onClose();
+                  go(item.path);
+                }}
+              >
+                {item.title}
+                {heading === "페이지" && <CommandShortcut>{item.kind}</CommandShortcut>}
+              </CommandItem>
+            ))}
+          </CommandGroup>
         ))}
-        {!results.length && <li className="muted">‘{text}’ 에 맞는 것이 없습니다</li>}
-      </ul>
-    </dialog>
+      </CommandList>
+    </CommandDialog>
   );
 }
 
@@ -325,6 +297,7 @@ function App() {
       )}
 
       <Search open={searching} onClose={() => setSearching(false)} />
+      <Toaster />
     </Prefs.Provider>
   );
 }

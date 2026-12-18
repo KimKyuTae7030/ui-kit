@@ -713,7 +713,7 @@ export function Story() {
             {
               title: "브라우저 기본 요소 위에 짓기",
               drop: "동작 라이브러리로 전부 감싸기",
-              why: "대화상자는 dialog, 접기는 details, 라디오 · 슬라이더는 input. 키보드 · 포커스 · 폼 동작을 다시 만들지 않습니다.",
+              why: "대화상자 · 시트는 dialog, 메뉴 · 선택은 popover 속성, 접기는 details, 라디오 · 슬라이더는 input. 키보드 · 포커스 · 폼 동작을 다시 만들지 않습니다.",
               result: `컴포넌트 ${COMPONENTS.length}개의 런타임 의존성이 둘(clsx, tailwind-merge)뿐입니다.`,
             },
             {

@@ -1,5 +1,43 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-18",
+    "items": [
+      {
+        "text": "컴포넌트 14개를 더했습니다. 팝오버, 드롭다운 메뉴, 선택(목록형), 콤보박스, 명령 팔레트, 토스트, 시트, 확인 대화상자, 필드, 입력 묶음, 경로, 페이지 나누기, 로딩, 도구 막대입니다. 위에 뜨는 것은 브라우저 popover 위에 짓고 자리는 CSS anchor positioning 으로 잡습니다.",
+        "readd": [
+          "popover",
+          "dropdown-menu",
+          "select",
+          "combobox",
+          "command",
+          "toast",
+          "sheet",
+          "alert-dialog",
+          "field",
+          "input-group",
+          "breadcrumb",
+          "pagination",
+          "spinner",
+          "toolbar"
+        ]
+      },
+      {
+        "text": "대화상자의 바탕을 ModalDialog 로 꺼내 시트 · 확인 대화상자가 함께 씁니다. 되돌릴 수 없는 동작 확인은 이제 AlertDialog 를 씁니다.",
+        "readd": [
+          "dialog"
+        ]
+      },
+      {
+        "text": "새 컴포넌트를 고르는 법과 화면 규칙을 AI 안내에 더했습니다 — 고르기 표가 12줄에서 27줄로 늘었습니다.",
+        "readd": [
+          "ai-guide",
+          "lumen-styles"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-17",
     "items": [

@@ -4,7 +4,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -55,7 +56,7 @@ export function Showcase() {
           ))}
         </nav>
         <div className="app-me">
-          <Avatar>
+          <Avatar data-part>
             <AvatarFallback>도윤</AvatarFallback>
           </Avatar>
           <div>
@@ -67,17 +68,27 @@ export function Showcase() {
 
       <div className="app-main">
         <header className="app-top">
-          <div className="app-search">
-            <Input placeholder="작업 · 사람 검색" data-part />
-            <span>
+          <InputGroup className="app-search" data-part>
+            <InputGroupInput placeholder="작업 · 사람 검색" aria-label="작업 · 사람 검색" />
+            <InputGroupAddon align="inline-end">
               <Kbd data-part>⌘</Kbd>
               <Kbd>K</Kbd>
-            </span>
-          </div>
-          <Button variant="outline" size="sm">
-            공유
-          </Button>
-          <Avatar data-part>
+            </InputGroupAddon>
+          </InputGroup>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" data-part>
+                공유
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>링크 복사</DropdownMenuItem>
+              <DropdownMenuItem>팀에 보내기</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">공유 끊기</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Avatar>
             <AvatarFallback>도윤</AvatarFallback>
           </Avatar>
         </header>

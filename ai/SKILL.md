@@ -22,15 +22,30 @@ description: Lumen UI 키트로 화면을 만들거나 고칠 때 쓴다. 컴포
 |---|---|---|
 | 켜면 바로 반영되는 설정 | Switch | Checkbox |
 | 저장해야 반영되는 선택, 여러 개 고르기 | Checkbox | Switch |
-| 2~4개 중 하나 (폼) | RadioGroup | NativeSelect |
+| 2~4개 중 하나 (폼) | RadioGroup | Select |
 | 2~4개 중 하나 (보기 전환) | ToggleGroup | Tabs |
-| 다섯 개가 넘는 것 중 하나 | NativeSelect | RadioGroup |
-| 되돌릴 수 없는 동작 확인 | Dialog 와 destructive Button | 브라우저 confirm() |
-| 화면에 남겨 둘 알림 | Alert | — |
+| 다섯 개가 넘는 것 중 하나 | Select | RadioGroup |
+| 찾아야 할 만큼 긴 목록에서 하나 | Combobox | Select |
+| 휴대폰 기기 고르기 창이 나은 곳 | NativeSelect | Select |
+| 이름표 · 설명 · 오류가 있는 입력 | Field | Label 과 p 를 따로 |
+| 칸 앞뒤의 아이콘 · 단위 · 버튼 | InputGroup | 칸 위에 absolute 로 얹기 |
+| 동작 몇 개를 버튼 하나에 모으기 | DropdownMenu | 버튼 여러 개 나열 |
+| 버튼 옆의 짧은 설정 · 입력 | Popover | Dialog |
+| 짧은 입력을 받는 창 | Dialog | 새 페이지 |
+| 되돌릴 수 없는 동작 확인 | AlertDialog 와 destructive 동작 | Dialog, 브라우저 confirm() |
+| 목록을 떠나지 않고 자세히 보기 · 길게 입력 | Sheet | 새 페이지 |
+| 잠깐 알리고 사라질 결과 (저장했어요) | toast() | Alert |
+| 화면에 남겨 둘 알림 | Alert | toast() |
+| 앱 전체 검색 · 명령 (⌘K) | CommandDialog | 직접 만든 검색 창 |
 | 같은 자리에서 내용 바꿔 보기 | Tabs | 버튼 여러 개 |
 | 긴 내용 접어 두기 | Accordion | — |
+| 지금 위치 보이기 | Breadcrumb | 제목 위의 글자 |
+| 여러 쪽으로 나눈 목록 | Pagination | 끝없이 늘어나는 표 |
+| 관련된 버튼 묶음 (서식 · 편집 도구) | Toolbar | div 에 버튼 나열 |
 | 아이콘 버튼 설명 | Tooltip 과 aria-label | title 속성만 |
 | 비어 있는 목록 | Empty | 빈 칸 그대로 |
+| 내용이 들어올 자리 | Skeleton | Spinner |
+| 버튼 안 · 작은 자리의 기다림 | Spinner | 글자만 바꾸기 |
 | 값 범위 고르기 | Slider | 숫자 입력 칸만 |
 
 ## lint 가 막는 것

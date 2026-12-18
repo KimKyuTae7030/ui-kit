@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // 브라우저 <dialog> 그대로 — 포커스 가두기 · Esc 닫기 · 배경 막기를 브라우저가 한다
 const DialogContext = React.createContext<{ open: boolean; setOpen: (open: boolean) => void; id: string } | null>(null);
 
-function useDialog() {
+export function useDialog() {
   const dialog = React.useContext(DialogContext);
   if (!dialog) throw new Error("Dialog 부품은 Dialog 안에서 씁니다");
   return dialog;
@@ -78,7 +78,18 @@ export function DialogClose({ onClick, ...props }: React.ComponentProps<"button"
   );
 }
 
-export function DialogContent({ className, children, ...props }: React.ComponentProps<"dialog">) {
+// 시트 · 확인 대화상자도 이 위에 짓는다 — dialogClassName 은 바깥(<dialog>), className 은 안쪽 패널
+export function ModalDialog({
+  className,
+  dialogClassName,
+  dismissible = true,
+  children,
+  ...props
+}: React.ComponentProps<"dialog"> & {
+  dialogClassName?: string;
+  /** 바깥(배경)을 눌러 닫을지 — 확인 대화상자는 false */
+  dismissible?: boolean;
+}) {
   const dialog = useDialog();
   const ref = React.useRef<HTMLDialogElement>(null);
   React.useEffect(() => {
@@ -91,16 +102,19 @@ export function DialogContent({ className, children, ...props }: React.Component
       ref={ref}
       aria-labelledby={`${dialog.id}-title`}
       aria-describedby={`${dialog.id}-description`}
-      data-slot="dialog-content"
-      className="lm-dialog"
+      className={cn("lm-dialog", dialogClassName)}
       onClose={() => dialog.setOpen(false)}
       // 배경(dialog 자신)을 누르면 닫는다 — 안쪽 패널을 누른 것은 target 이 패널
-      onClick={(e) => e.target === e.currentTarget && dialog.setOpen(false)}
+      onClick={(e) => dismissible && e.target === e.currentTarget && dialog.setOpen(false)}
       {...props}
     >
       <div className={cn("lm-dialog__panel", className)}>{children}</div>
     </dialog>
   );
+}
+
+export function DialogContent(props: React.ComponentProps<"dialog">) {
+  return <ModalDialog data-slot="dialog-content" {...props} />;
 }
 
 export function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {

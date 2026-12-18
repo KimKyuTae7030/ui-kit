@@ -1575,61 +1575,6 @@ h1 {
   color: var(--lm-fg);
 }
 
-/* 검색 */
-.search {
-  width: min(580px, calc(100vw - 32px));
-  margin: 12vh auto auto;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 18px;
-  background: var(--lm-surface);
-  color: var(--lm-fg);
-  box-shadow: 0 0 0 1px var(--lm-border), var(--lm-shadow-lg);
-}
-.search::backdrop {
-  background: oklch(0 0 0 / 0.3);
-}
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--lm-border);
-  color: var(--lm-muted);
-}
-.search-box input {
-  flex: 1;
-  height: 56px;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--lm-fg);
-  font: 16px / 1 var(--lm-font);
-}
-.search ul {
-  max-height: 380px;
-  margin: 0;
-  overflow-y: auto;
-  padding: 6px;
-  list-style: none;
-}
-.search li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.search li[aria-selected="true"] {
-  background: var(--lm-subtle);
-}
-.search li span + span {
-  color: var(--lm-muted);
-  font-size: 13px;
-}
-
 /* 쇼케이스 앱 */
 .app {
   display: grid;
@@ -1711,15 +1656,11 @@ h1 {
   background: var(--lm-surface);
 }
 .app-search {
-  position: relative;
   width: 320px;
+  height: 34px;
   margin-right: auto;
 }
-.app-search > span {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
+.app-search .lm-input-group__addon {
   gap: 3px;
 }
 .app-body {
