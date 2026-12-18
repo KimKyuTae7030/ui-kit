@@ -21,7 +21,7 @@
       "name": "ai-guide",
       "type": "registry:item",
       "title": "AI 안내",
-      "description": "Claude Code 스킬 — 컴포넌트 찾기 · 고르기 · 추가 명령 · 화면 규칙 · 끝내기 전 확인. lint 규칙이 함께 들어옵니다.",
+      "description": "Claude Code 스킬 — 컴포넌트 찾기 · 고르기 · 추가 명령 · 화면 규칙 · 끝내기 전 확인 · 기존 앱에 넣기 · 막히면. lint 규칙이 함께 들어옵니다.",
       "docs": ".claude/skills/lumen-ui/ 에 스킬을 넣었습니다. CLAUDE.md 에 \"UI 는 .claude/skills/lumen-ui 스킬을 따른다\" 한 줄을 더하세요.",
       "registryDependencies": [
         "@lumen/eslint"
@@ -41,6 +41,16 @@
           "path": "ai/components.md",
           "type": "registry:file",
           "target": "~/.claude/skills/lumen-ui/components.md"
+        },
+        {
+          "path": "ai/existing-app.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/lumen-ui/existing-app.md"
+        },
+        {
+          "path": "ai/troubleshooting.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/lumen-ui/troubleshooting.md"
         }
       ]
     },

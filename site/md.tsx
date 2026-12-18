@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-function inline(text: string): ReactNode[] {
+export function inline(text: string): ReactNode[] {
   return text
     .split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
     .filter(Boolean)

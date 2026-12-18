@@ -1,5 +1,7 @@
+import EXISTING_APP from "../ai/existing-app.md?raw";
 import RULES from "../ai/rules.md?raw";
 import SKILL from "../ai/SKILL.md?raw";
+import TROUBLE from "../ai/troubleshooting.md?raw";
 import LINT_TEST from "../lint/eslint.lumen.test.mjs?raw";
 
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
@@ -33,10 +35,11 @@ import {
   REPO_URL,
   SECTIONS,
   SHOTS,
+  STUCK,
   TEXT_TOKENS,
 } from "./kit";
 import { Anatomy } from "./anatomy";
-import { Markdown } from "./md";
+import { inline, Markdown } from "./md";
 import {
   CodeBlock,
   ComponentCard,
@@ -89,14 +92,6 @@ function Files({ items }: { items: string[] }) {
   );
 }
 
-const STUCK = [
-  ["모양이 하나도 안 입혀져요", "전역 CSS에 lumen.css @import 가 있는지 보세요. 경로는 전역 CSS 파일 위치 기준입니다."],
-  ["@/lib/utils 를 못 찾아요", 'tsconfig 의 paths 에 "@/*": ["./src/*"] 가 있어야 합니다. shadcn init 이 만든 설정 그대로면 됩니다.'],
-  ["className 으로 준 Tailwind 유틸리티가 안 먹어요", "lumen.css 의 컴포넌트 규칙은 @layer components 안에 있어 유틸리티가 이깁니다. @import 가 Tailwind 보다 뒤에 있는지 보세요."],
-  ["AI가 키트를 안 써요", "CLAUDE.md 에 스킬을 따르라는 한 줄이 있는지, .claude/skills/lumen-ui/SKILL.md 가 있는지 보세요."],
-  ["lint 가 기존 화면에서 많이 걸려요", "규칙을 끄지 말고 지금 있는 오류를 기록해 두세요. 새 코드부터 지키게 됩니다."],
-];
-
 // 한 페이지에서 길을 고른다 — AI와 함께(#/start) · 직접(#/start/manual). 1단계와 마지막 단계는 같다
 export function Start({ manual = false }: { manual?: boolean }) {
   return (
@@ -145,6 +140,8 @@ export function Start({ manual = false }: { manual?: boolean }) {
                   ".claude/skills/lumen-ui/SKILL.md",
                   ".claude/skills/lumen-ui/rules.md",
                   ".claude/skills/lumen-ui/components.md",
+                  ".claude/skills/lumen-ui/existing-app.md",
+                  ".claude/skills/lumen-ui/troubleshooting.md",
                   "eslint.lumen.mjs",
                 ]}
               />
@@ -184,21 +181,26 @@ export function Start({ manual = false }: { manual?: boolean }) {
         <Accordion>
           {STUCK.map(([question, answer]) => (
             <AccordionItem key={question}>
-              <AccordionTrigger>{question}</AccordionTrigger>
-              <AccordionContent>{answer}</AccordionContent>
+              <AccordionTrigger>{inline(question)}</AccordionTrigger>
+              <AccordionContent>{inline(answer)}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
+        <p className="guide__more">
+          AI도 같은 표(<code>troubleshooting.md</code>)를 읽습니다. 이미 화면이 있는 앱에 넣는 중이면 <a href="#/existing-app">기존 앱에 넣기</a>를 보세요.
+        </p>
       </Section>
 
       <Section id="files" title="AI가 읽는 파일">
         <p>
-          스킬은 순서와 고르기 표, 확인할 것을 담고 있습니다. 화면 규칙은 이 사이트의 <a href="#/rules">화면 규칙</a>과 같은
-          파일입니다.
+          스킬은 순서와 고르기 표, 확인할 것을 담고 있습니다. 모두 이 사이트의 <a href="#/ai">AI 규칙</a> 구역에서 같은 파일을
+          그대로 볼 수 있습니다.
         </p>
         <p className="guide__links">
           <a href={`${REPO_URL}/blob/main/ai/SKILL.md`}>SKILL.md</a>
           <a href={`${REPO_URL}/blob/main/ai/rules.md`}>rules.md</a>
+          <a href={`${REPO_URL}/blob/main/ai/existing-app.md`}>existing-app.md</a>
+          <a href={`${REPO_URL}/blob/main/ai/troubleshooting.md`}>troubleshooting.md</a>
           <a href={`${REPO_URL}/blob/main/lint/eslint.lumen.mjs`}>eslint.lumen.mjs</a>
         </p>
       </Section>
@@ -441,6 +443,37 @@ export function Rules() {
 }
 
 /* ───────── AI 규칙 ───────── */
+
+// ai/ 의 다른 안내 파일 — 화면 규칙처럼 파일을 그대로 보인다(맨 위 # 제목과 첫 문단은 PageHead 가 대신)
+const body = (source: string) => source.replace(/^# .+\n+.+\n/, "");
+
+export function ExistingApp() {
+  return (
+    <>
+      <PageHead section={AI} title="기존 앱에 넣기">
+        <p className="lead">
+          이미 화면이 있는 앱에 키트를 들일 때입니다. 들여도 지금 화면이 바뀌지 않게 하고, 그다음 부품을 하나씩 바꿉니다. AI 안내
+          스킬에 들어가는 <code>existing-app.md</code> 와 같은 파일입니다.
+        </p>
+      </PageHead>
+      <Markdown source={body(EXISTING_APP)} />
+    </>
+  );
+}
+
+export function Troubleshooting() {
+  return (
+    <>
+      <PageHead section={AI} title="막히면">
+        <p className="lead">
+          설치하고 쓰다가 막히기 쉬운 곳입니다. 시작하기의 ‘막히면’과 AI 안내 스킬의 <code>troubleshooting.md</code> 가 이 표 하나를
+          함께 읽습니다.
+        </p>
+      </PageHead>
+      <Markdown source={body(TROUBLE)} />
+    </>
+  );
+}
 
 // ai/SKILL.md 를 ## 마다 나눠 그대로 보인다 — 고르기 표만 찾기 칸과 컴포넌트 링크를 붙여 따로 그린다
 const SKILL_SECTIONS = SKILL.split(/\n## /)

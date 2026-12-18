@@ -2,6 +2,7 @@
 import type { ComponentType } from "react";
 
 import SKILL from "../ai/SKILL.md?raw";
+import TROUBLE from "../ai/troubleshooting.md?raw";
 import changes from "../changes.json";
 import registry from "../registry.json";
 
@@ -145,6 +146,8 @@ export const SECTIONS: Section[] = [
     pages: [
       { path: "ai", title: "AI 규칙" },
       { path: "rules", title: "화면 규칙" },
+      { path: "existing-app", title: "기존 앱에 넣기" },
+      { path: "troubleshooting", title: "막히면" },
     ],
   },
   { id: "changelog", label: "변경 이력", pages: [{ path: "changelog", title: "변경 이력" }] },
@@ -199,3 +202,11 @@ export const PICKS = SKILL.slice(SKILL.indexOf("| 하고 싶은 것"))
     const [want, use, avoid] = line.split("|").slice(1, 4).map((cell) => cell.trim());
     return { want, use, avoid, useDoc: componentIn(use), avoidDocs: avoid.split(",").flatMap((part) => componentIn(part) ?? []) };
   });
+
+// 막히면(ai/troubleshooting.md) — 시작하기의 ‘막히면’과 AI가 같은 표를 읽는다. [이럴 때, 이렇게]
+export const STUCK = TROUBLE.slice(TROUBLE.indexOf("| 이럴 때"))
+  .split("\n\n")[0]
+  .split("\n")
+  .slice(2)
+  .filter(Boolean)
+  .map((line) => line.split("|").slice(1, 3).map((cell) => cell.trim()) as [string, string]);
